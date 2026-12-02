@@ -1,8 +1,39 @@
-# Cosmic Scale 3D — 알려진 별과 행성 3D 크기 비교 서비스
+<p align="center">
+  <img src="icons/icon-192.png" alt="Cosmic Scale 3D Icon" width="96" height="96" />
+</p>
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fknoxxr%2Fcosmic-scale-3d)
+<h1 align="center">Cosmic Scale 3D</h1>
 
-알려진 31개의 위성·왜행성·암석 행성·외계행성·가스 행성·백색왜성·주계열성·적색/청색 초거성·극대거성을 **WebGL 3D 공간에 1:1 실측 비율**로 배치하여 비교하는 인터랙티브 웹 서비스입니다.
+<p align="center">
+  알려진 31개의 별과 행성을 <strong>WebGL 3D 1:1 실측 비율</strong>로 배치해 비교하는 인터랙티브 우주 스케일 서비스
+</p>
+
+<p align="center">
+  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fknoxxr%2Fcosmic-scale-3d">
+    <img src="https://vercel.com/button" alt="Deploy with Vercel" />
+  </a>
+</p>
+
+---
+
+## 스크린샷 (Screenshots)
+
+### 1. 태양계 8행성 1:1 실측 비교 (나란히 배치 & 바닥 지름 링)
+![태양계 8행성 3D 비교](screenshots/01-solar-system.png)
+
+### 2. 거대 항성 열전 — 집중 보기 (Theater Mode)
+![거대 항성 열전 3D](screenshots/02-giant-stars-theater.png)
+
+### 3. 겹쳐보기 단면 비교 (태양 내부의 목성과 지구)
+![겹쳐보기 단면 비교](screenshots/03-nested-comparison.png)
+
+### 4. 연속 우주 스케일 여행 & 시네마틱 카메라워킹
+![연속 스케일 여행 카메라워킹](screenshots/04-scale-ladder-flight.png)
+
+### 5. 암석 행성·위성 다중 겹쳐보기 (지구 내부의 화성·가니메데·수성·달·명왕성·세레스)
+![암석 행성·위성 다중 겹쳐보기](screenshots/05-earth-closeup.png)
+
+---
 
 ## 주요 기능
 
@@ -11,25 +42,23 @@
   - **나란히 비교 (Lineup)**: 선택한 천체(최대 10개)를 1:1 실측 비율로 배치, 바닥 정렬 / 중심 정렬 지원
   - **겹쳐보기 단면 비교 (Nested)**: 동심원 반투명 껍질로 부피와 지름 차이를 직관적으로 확인
   - **추천 프리셋 6종**: 태양계 8행성, 지구→목성→태양, 거대 항성 열전, 시리우스 B의 충격, 암석·위성 비교, 외계행성 vs 왜성
-- **연속 우주 스케일 여행 (Scale Ladder & Auto Tour)**:
-  - 세레스부터 스티븐슨 2-18까지 로그 스케일 줌 전환으로 연속 탐색 및 자동 투어 재생
-- **실시간 3D 프로시저럴 WebGL 셰이더**:
-  - 외부 3D 라이브러리 없이 순수 WebGL + GLSL로 구현한 행성 대륙/바다/구름/대기 산란, 목성 대적점, 토성·천왕성 고리 및 행성 그림자, 항성 플라즈마 대류 및 코로나 글로우
-- **실시간 비율 & 광속 통과 계산기**:
-  - 임의의 기준 천체 대비 지름·표면적·부피 배수 및 빛이 지름을 통과하는 시간 자동 계산
+- **상대크기 리빌 카메라워킹**: `다음(▶)` / `이전(◀)` 전환 시 광각 투샷 풀백 → 슬로모션 정점 스윕 → 히어로 안착의 3단계 카메라 연출
+- **연속 우주 스케일 여행 (Scale Ladder & Auto Tour)**: 세레스부터 스티븐슨 2-18까지 연속 돌리 플라이트, 마일스톤 점프, 배속 투어 지원
+- **순수 WebGL + GLSL 프로시저럴 셰이더**: 은하수 성운 스카이박스, 지구 야간 도시 불빛, 토성·천왕성 고리 및 행성 그림자, 목성 대적점, 항성 플라즈마 대류 및 코로나 글로우
 
-## Vercel 배포
+## 프로젝트 구조
 
-상단의 **Deploy with Vercel** 버튼을 클릭하거나, [Vercel New Project](https://vercel.com/new/import?s=https://github.com/knoxxr/cosmic-scale-3d)에서 `knoxxr/cosmic-scale-3d` 저장소를 선택해 바로 배포할 수 있습니다. (별도 빌드 설정 없이 정적 사이트로 즉시 배포됩니다.)
-
-또는 Vercel CLI로 배포:
-
-```bash
-npx vercel --prod
+```text
+cosmic-scale-3d/
+├── index.html          # 단독 실행형 WebGL 3D 애플리케이션
+├── manifest.json       # PWA 웹 앱 매니페스트
+├── favicon.ico         # 멀티 해상도 파비콘 (16/32/48px)
+├── vercel.json         # Vercel 정적 배포 설정
+├── icons/              # 앱 아이콘 (PNG 512/192/64, Apple Touch 180, SVG)
+└── screenshots/        # 서비스 스크린샷 5종
 ```
 
-## 로컬 실행
+## 배포 및 실행
 
-```bash
-python3 -m http.server 8080
-```
+- **Vercel 원클릭 배포**: 상단 **Deploy with Vercel** 버튼 클릭 또는 `npx vercel --prod`
+- **로컬 실행**: `python3 -m http.server 8080`
