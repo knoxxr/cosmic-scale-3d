@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Cosmic Scale 3D — 알려진 별과 행성 3D 크기 비교</title>
-  <meta name="description" content="세레스부터 스티븐슨 2-18까지 알려진 31개의 별과 행성을 WebGL 3D 공간에 1:1 실측 비율로 배치해 비교하는 인터랙티브 우주 스케일 서비스" />
-  <meta property="og:title" content="Cosmic Scale 3D — 알려진 별과 행성 3D 크기 비교" />
-  <meta property="og:description" content="31개 천체를 WebGL 3D 1:1 실측 비율로 비교하고 연속 스케일 여행을 체험해 보세요." />
+  <title>Cosmic Scale 3D — Interactive 3D Star & Planet Size Comparison</title>
+  <meta name="description" content="Explore and compare 31 known moons, planets, exoplanets, white dwarfs, and hypergiant stars in real-time 1:1 true-scale 3D WebGL." />
+  <meta property="og:title" content="Cosmic Scale 3D — Interactive 3D Star & Planet Size Comparison" />
+  <meta property="og:description" content="Compare 31 known celestial bodies from Ceres to Stephenson 2-18 in true-scale 3D WebGL with cinematic scale-reveal camera choreography." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="screenshots/02-giant-stars-theater.png" />
   <meta name="theme-color" content="#0d1017" />
@@ -146,7 +146,7 @@
     <!-- Top Header -->
     <header class="shrink-0 h-12 px-3 flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--card)] z-30">
       <div class="flex items-center gap-2 min-w-0">
-        <button id="btnToggleLeft" title="천체 목록 패널 (1)"
+        <button id="btnToggleLeft" data-i18n-title="toggleLeftTip" title="Toggle Catalog Panel (1)"
           class="p-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
@@ -155,51 +155,57 @@
         <div class="flex items-center gap-2 min-w-0">
           <img src="icons/favicon-64.png" alt="Cosmic Scale 3D" class="w-7 h-7 rounded-full shrink-0 ring-1 ring-white/15" />
           <div class="truncate">
-            <h1 class="text-sm font-semibold tracking-tight leading-tight truncate">우주 천체 3D 크기 비교</h1>
-            <p class="text-[11px] text-[var(--muted-foreground)] leading-none hidden sm:block">Cosmic Scale 3D · 1:1 실측 비율</p>
+            <h1 data-i18n="appTitle" class="text-sm font-semibold tracking-tight leading-tight truncate">Cosmic Scale 3D</h1>
+            <p data-i18n="appSubtitle" class="text-[11px] text-[var(--muted-foreground)] leading-none hidden sm:block">3D Star &amp; Planet Size Comparison · 1:1 Scale</p>
           </div>
         </div>
       </div>
 
       <!-- Mode Switcher -->
       <div class="flex items-center rounded-lg p-0.5 bg-[var(--background)] border border-[var(--border)] shrink-0">
-        <button id="modeCompare" class="px-3 py-1 rounded-md text-xs font-medium transition-colors">비교 스테이지</button>
-        <button id="modeLadder" class="px-3 py-1 rounded-md text-xs font-medium transition-colors">스케일 여행</button>
+        <button id="modeCompare" data-i18n="modeCompare" class="px-3 py-1 rounded-md text-xs font-medium transition-colors">Compare Stage</button>
+        <button id="modeLadder" data-i18n="modeLadder" class="px-3 py-1 rounded-md text-xs font-medium transition-colors">Scale Journey</button>
       </div>
 
       <!-- Right Toolbar Controls -->
       <div class="flex items-center gap-1.5 shrink-0">
         <div id="compareTools" class="hidden md:flex items-center gap-1">
           <div class="flex items-center rounded-lg p-0.5 bg-[var(--background)] border border-[var(--border)]">
-            <button id="layoutLineup" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors" title="나란히 1:1 배치">나란히</button>
-            <button id="layoutNested" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors" title="겹쳐서 부피 단면 비교">겹쳐보기</button>
+            <button id="layoutLineup" data-i18n="layoutLineup" data-i18n-title="layoutLineupTip" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors" title="Side-by-side 1:1 lineup">Lineup</button>
+            <button id="layoutNested" data-i18n="layoutNested" data-i18n-title="layoutNestedTip" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors" title="Concentric cutaway volume comparison">Nested</button>
           </div>
-          <button id="btnAlign" class="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] transition-colors" title="정렬 기준 전환">
-            바닥 정렬
+          <button id="btnAlign" data-i18n-title="alignTip" class="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] transition-colors" title="Toggle vertical alignment">
+            Floor Align
           </button>
         </div>
 
-        <button id="btnLabels" class="hidden sm:inline-flex px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] transition-colors" title="라벨 표시 전환 (L)">라벨</button>
-        <button id="btnGrid" class="hidden sm:inline-flex px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] transition-colors" title="눈금 격자 표시 전환 (G)">격자</button>
-        <button id="btnSpin" class="hidden lg:inline-flex px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] transition-colors" title="자전 애니메이션">자전</button>
+        <button id="btnLabels" data-i18n="btnLabels" data-i18n-title="labelsTip" class="hidden sm:inline-flex px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] transition-colors" title="Toggle Labels (L)">Labels</button>
+        <button id="btnGrid" data-i18n="btnGrid" data-i18n-title="gridTip" class="hidden sm:inline-flex px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] transition-colors" title="Toggle Scale Grid (G)">Grid</button>
+        <button id="btnSpin" data-i18n="btnSpin" data-i18n-title="spinTip" class="hidden lg:inline-flex px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] transition-colors" title="Toggle Rotation">Spin</button>
 
-        <button id="btnTheater" title="전체화면 집중 보기 (F)"
+        <!-- Language Switcher (EN Default / KO) -->
+        <div class="flex items-center rounded-lg p-0.5 bg-[var(--background)] border border-[var(--border)] shrink-0" title="Language / 언어">
+          <button id="langEn" class="px-1.5 py-1 rounded-md text-[11px] font-semibold transition-colors">EN</button>
+          <button id="langKo" class="px-1.5 py-1 rounded-md text-[11px] font-semibold transition-colors">한</button>
+        </div>
+
+        <button id="btnTheater" data-i18n-title="theaterTip" title="Focus / Theater Mode (F)"
           class="hidden sm:inline-flex p-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>
           </svg>
         </button>
 
-        <button id="btnHelp" title="조작 및 단축키 안내 (?)"
+        <button id="btnHelp" data-i18n-title="helpTip" title="Controls &amp; Shortcuts (?)"
           class="hidden md:inline-flex w-7 h-7 items-center justify-center rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-xs font-semibold transition-colors">?</button>
 
-        <button id="btnResetCam" class="p-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] transition-colors" title="카메라 전체 보기 (R)">
+        <button id="btnResetCam" data-i18n-title="resetCamTip" class="p-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] transition-colors" title="Reset Camera (R)">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
         </button>
 
-        <button id="btnToggleRight" title="천체 상세 정보 패널 (2)"
+        <button id="btnToggleRight" data-i18n-title="toggleRightTip" title="Toggle Inspector Panel (2)"
           class="p-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -225,20 +231,20 @@
         <div class="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5">
           <div class="hud-glass px-3 py-1 rounded-full text-xs text-white/90 flex items-center gap-2 shadow-lg">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-            <span id="hudModeText">1:1 실측 비율 · 나란히 비교</span>
+            <span id="hudModeText">1:1 True Scale · Lineup</span>
             <span id="hudScaleSep" class="text-white/25">|</span>
-            <span id="hudScaleGridBadge" class="font-mono tabular-nums text-white/75">격자 1칸 = 100,000 km</span>
+            <span id="hudScaleGridBadge" class="font-mono tabular-nums text-white/75">Grid = 100,000 km</span>
           </div>
           <div class="hidden sm:flex items-center gap-1">
-            <button id="btnZoomIn" title="확대 (+)" class="hud-glass w-7 h-7 rounded-full hover:bg-white/15 text-white flex items-center justify-center text-sm font-mono transition-colors">+</button>
-            <button id="btnZoomOut" title="축소 (-)" class="hud-glass w-7 h-7 rounded-full hover:bg-white/15 text-white flex items-center justify-center text-sm font-mono transition-colors">−</button>
+            <button id="btnZoomIn" data-i18n-title="zoomInTip" title="Zoom In (+)" class="hud-glass w-7 h-7 rounded-full hover:bg-white/15 text-white flex items-center justify-center text-sm font-mono transition-colors">+</button>
+            <button id="btnZoomOut" data-i18n-title="zoomOutTip" title="Zoom Out (-)" class="hud-glass w-7 h-7 rounded-full hover:bg-white/15 text-white flex items-center justify-center text-sm font-mono transition-colors">−</button>
           </div>
         </div>
 
         <!-- Tiny Object Zoom Hint Banner -->
         <div id="tinyHint" class="hidden pointer-events-auto hud-glass px-3 py-1 rounded-full text-white/90 text-xs flex items-center gap-2 shadow-lg">
           <span id="tinyHintText" class="truncate"></span>
-          <button id="btnZoomTiny" class="px-2 py-0.5 rounded-full bg-white text-slate-950 hover:bg-white/90 font-semibold transition-colors shrink-0">줌인</button>
+          <button id="btnZoomTiny" data-i18n="zoomInBtn" class="px-2 py-0.5 rounded-full bg-white text-slate-950 hover:bg-white/90 font-semibold transition-colors shrink-0">Zoom In</button>
         </div>
 
         <!-- Cinematic Scale-Reveal Transition Telemetry -->
@@ -260,17 +266,17 @@
         <!-- Presets Section -->
         <div class="p-3 border-b border-[var(--border)] shrink-0">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">추천 비교 프리셋</span>
-            <span id="stageCountBadge" class="text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">8개 배치</span>
+            <span data-i18n="presetsHeading" class="text-[11px] font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">Curated Presets</span>
+            <span id="stageCountBadge" class="text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">8 placed</span>
           </div>
           <div id="presetGrid" class="grid grid-cols-2 gap-1.5"></div>
         </div>
 
         <!-- Mobile Compare Layout Controls -->
         <div id="mobileCompareTools" class="md:hidden px-3 py-2 border-b border-[var(--border)] flex items-center gap-1.5 shrink-0">
-          <button id="mLayoutLineup" class="flex-1 py-1 rounded-md text-xs font-medium border border-[var(--border)]">나란히</button>
-          <button id="mLayoutNested" class="flex-1 py-1 rounded-md text-xs font-medium border border-[var(--border)]">겹쳐보기</button>
-          <button id="mBtnAlign" class="flex-1 py-1 rounded-md text-xs font-medium border border-[var(--border)]">바닥 정렬</button>
+          <button id="mLayoutLineup" data-i18n="layoutLineup" class="flex-1 py-1 rounded-md text-xs font-medium border border-[var(--border)]">Lineup</button>
+          <button id="mLayoutNested" data-i18n="layoutNested" class="flex-1 py-1 rounded-md text-xs font-medium border border-[var(--border)]">Nested</button>
+          <button id="mBtnAlign" class="flex-1 py-1 rounded-md text-xs font-medium border border-[var(--border)]">Floor Align</button>
         </div>
 
         <!-- Search & Category Filter -->
@@ -280,13 +286,13 @@
               <svg class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
               </svg>
-              <input id="searchInput" type="text" placeholder="천체 검색 (지구, 태양, 베텔게우스...)"
+              <input id="searchInput" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="Search (Earth, Sun, Betelgeuse...)"
                 class="w-full pl-8 pr-6 py-1.5 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
               <button id="btnClearSearch" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-xs">×</button>
             </div>
-            <button id="btnAddEarthQuick" title="현재 스테이지에 지구 즉시 추가"
+            <button id="btnAddEarthQuick" data-i18n="addEarthBtn" data-i18n-title="addEarthTip" title="Add Earth to stage for comparison"
               class="hidden shrink-0 px-2 py-1.5 rounded-lg text-[11px] font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition-colors whitespace-nowrap">
-              + 지구
+              + Earth
             </button>
           </div>
           <div id="categoryTabs" class="flex items-center gap-1 overflow-x-auto custom-scroll pb-1"></div>
@@ -307,12 +313,12 @@
               <div class="flex items-center gap-2.5 min-w-0">
                 <div id="inspOrb" class="mini-orb w-8 h-8"></div>
                 <div class="min-w-0">
-                  <h2 id="inspNameKo" class="text-base font-bold tracking-tight truncate leading-tight">지구</h2>
-                  <p id="inspNameEn" class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">Earth · 암석 행성</p>
+                  <h2 id="inspNameKo" class="text-base font-bold tracking-tight truncate leading-tight">Earth</h2>
+                  <p id="inspNameEn" class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">지구 · Terrestrial Planet</p>
                 </div>
               </div>
               <button id="btnSetRef" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] hover:bg-[var(--secondary)] transition-colors">
-                기준 설정
+                Set Ref
               </button>
             </div>
             <p id="inspDesc" class="text-xs leading-relaxed text-[var(--muted-foreground)]"></p>
@@ -321,22 +327,22 @@
           <!-- Core Metrics Grid -->
           <div class="grid grid-cols-2 gap-2">
             <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-              <div class="text-[11px] text-[var(--muted-foreground)]">평균 지름</div>
+              <div data-i18n="statDiameterLabel" class="text-[11px] text-[var(--muted-foreground)]">Mean Diameter</div>
               <div id="statDiameter" class="text-xs font-semibold font-mono tabular-nums mt-0.5">-</div>
               <div id="statDiameterSub" class="text-[11px] font-mono tabular-nums text-[var(--muted-foreground)] truncate">-</div>
             </div>
             <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-              <div class="text-[11px] text-[var(--muted-foreground)]">빛이 지름 통과</div>
+              <div data-i18n="statLightLabel" class="text-[11px] text-[var(--muted-foreground)]">Light Across Diameter</div>
               <div id="statLight" class="text-xs font-semibold font-mono tabular-nums mt-0.5">-</div>
-              <div id="statJet" class="text-[11px] text-[var(--muted-foreground)] truncate">여객기 일주 -</div>
+              <div id="statJet" class="text-[11px] text-[var(--muted-foreground)] truncate">-</div>
             </div>
             <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-              <div class="text-[11px] text-[var(--muted-foreground)]">질량</div>
+              <div data-i18n="statMassLabel" class="text-[11px] text-[var(--muted-foreground)]">Mass</div>
               <div id="statMass" class="text-xs font-semibold font-mono tabular-nums mt-0.5">-</div>
               <div id="statType" class="text-[11px] text-[var(--muted-foreground)] truncate">-</div>
             </div>
             <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-              <div class="text-[11px] text-[var(--muted-foreground)]">표면 온도 / 거리</div>
+              <div data-i18n="statTempLabel" class="text-[11px] text-[var(--muted-foreground)]">Surface Temp / Dist</div>
               <div id="statTemp" class="text-xs font-semibold font-mono tabular-nums mt-0.5">-</div>
               <div id="statDist" class="text-[11px] text-[var(--muted-foreground)] truncate">-</div>
             </div>
@@ -345,7 +351,7 @@
           <!-- Reference Comparison Card -->
           <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold">기준 천체 대비 크기</span>
+              <span data-i18n="refCompareHeading" class="text-xs font-semibold">Size vs Reference</span>
               <select id="refSelect"
                 class="text-xs px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)] max-w-[138px]">
               </select>
@@ -356,8 +362,8 @@
           <!-- Active Stage Scale Ranking -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">현재 배치 천체 비교</span>
-              <span class="text-[11px] text-[var(--muted-foreground)]">클릭하여 포커스</span>
+              <span data-i18n="stageRankingHeading" class="text-[11px] font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">Active Stage Ranking</span>
+              <span data-i18n="clickToFocus" class="text-[11px] text-[var(--muted-foreground)]">Click to focus</span>
             </div>
             <div id="stageRanking" class="space-y-1.5"></div>
           </div>
@@ -368,18 +374,18 @@
       <!-- Bottom Floating Controls (Compare Mode) -->
       <div id="compareFooter" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 pointer-events-none max-w-[calc(100vw-24px)]">
         <div class="pointer-events-auto flex items-center gap-1.5 max-w-full">
-          <button id="btnFocusPrev" title="이전 천체로 카메라 이동 (←)"
+          <button id="btnFocusPrev" data-i18n-title="prevBodyTip" title="Previous Body (←)"
             class="hud-glass shrink-0 h-8 px-2.5 sm:px-3 rounded-full hover:bg-white/15 text-white flex items-center justify-center gap-1 text-xs font-medium transition-colors shadow-lg">
-            <span>◀</span><span class="hidden sm:inline">이전</span>
+            <span>◀</span><span data-i18n="prevBtn" class="hidden sm:inline">Prev</span>
           </button>
           <div id="activeChips" class="hud-glass max-w-[min(560px,64vw)] flex items-center gap-1.5 overflow-x-auto custom-scroll px-2 py-1.5 rounded-full shadow-xl"></div>
-          <button id="btnFocusNext" title="다음 천체로 카메라 이동 (→)"
+          <button id="btnFocusNext" data-i18n-title="nextBodyTip" title="Next Body (→)"
             class="hud-glass shrink-0 h-8 px-2.5 sm:px-3 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center gap-1 text-xs font-semibold transition-colors shadow-lg">
-            <span class="hidden sm:inline">다음</span><span>▶</span>
+            <span data-i18n="nextBtn" class="hidden sm:inline">Next</span><span>▶</span>
           </button>
         </div>
-        <div class="text-[11px] text-white/55 hidden sm:block">
-          WASD 횡이동·줌 · 다음(→) 카메라 연출 · 드래그 회전 · F 집중 보기
+        <div data-i18n="footerHint" class="text-[11px] text-white/55 hidden sm:block">
+          WASD Strafe·Zoom · Next(→) Reveal Cam · Drag Orbit · F Focus Mode
         </div>
       </div>
 
@@ -388,21 +394,21 @@
         <div class="pointer-events-auto hud-glass w-full px-4 py-3 rounded-2xl text-white space-y-2.5 shadow-2xl">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-1.5">
-              <button id="btnLadderPrev" class="px-2.5 py-1 rounded-lg text-xs bg-white/10 hover:bg-white/20 transition-colors">◀ 이전</button>
-              <button id="btnLadderPlay" class="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 transition-colors">▶ 자동 투어</button>
-              <button id="btnLadderNext" class="px-2.5 py-1 rounded-lg text-xs bg-white/10 hover:bg-white/20 transition-colors">다음 ▶</button>
-              <button id="btnTourSpeed" title="자동 투어 속도 변경" class="px-2 py-1 rounded-lg text-[11px] font-mono bg-white/10 hover:bg-white/20 text-white/85 transition-colors">1.0×</button>
+              <button id="btnLadderPrev" data-i18n="ladderPrev" class="px-2.5 py-1 rounded-lg text-xs bg-white/10 hover:bg-white/20 transition-colors">◀ Prev</button>
+              <button id="btnLadderPlay" class="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 transition-colors">▶ Auto Tour</button>
+              <button id="btnLadderNext" data-i18n="ladderNext" class="px-2.5 py-1 rounded-lg text-xs bg-white/10 hover:bg-white/20 transition-colors">Next ▶</button>
+              <button id="btnTourSpeed" data-i18n-title="tourSpeedTip" title="Change Auto Tour Speed" class="px-2 py-1 rounded-lg text-[11px] font-mono bg-white/10 hover:bg-white/20 text-white/85 transition-colors">1.0×</button>
             </div>
             <div class="text-right min-w-0">
-              <div id="ladderFocusTitle" class="text-xs font-semibold truncate">지구 · Earth</div>
-              <div id="ladderFocusMeta" class="text-[11px] font-mono tabular-nums text-white/70">12,742 km (지구 × 1.00)</div>
+              <div id="ladderFocusTitle" class="text-xs font-semibold truncate">Earth · 지구</div>
+              <div id="ladderFocusMeta" class="text-[11px] font-mono tabular-nums text-white/70">12,742 km (1.00× Earth)</div>
             </div>
           </div>
           <div class="space-y-1.5">
             <div class="flex items-center gap-2.5">
               <span class="text-[11px] font-mono text-white/55 shrink-0">939 km</span>
               <input id="ladderSlider" type="range" min="0" max="30" step="0.01" value="11" class="flex-1" />
-              <span class="text-[11px] font-mono text-white/55 shrink-0">29.9억 km</span>
+              <span id="ladderMaxKm" class="text-[11px] font-mono text-white/55 shrink-0">2.99B km</span>
             </div>
             <!-- Quick Cosmic Milestones -->
             <div id="ladderMilestones" class="flex items-center justify-between gap-1 overflow-x-auto custom-scroll pt-0.5"></div>
@@ -414,19 +420,19 @@
       <div id="helpModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
         <div class="w-full max-w-sm rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold">조작 및 단축키 안내</h3>
+            <h3 data-i18n="helpTitle" class="text-sm font-bold">Controls &amp; Shortcuts</h3>
             <button id="btnCloseHelp" class="w-7 h-7 rounded-lg hover:bg-[var(--secondary)] flex items-center justify-center text-sm">×</button>
           </div>
           <div class="space-y-1.5 text-xs">
-            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">좌·우 횡이동 / 전·후 줌</span><span class="font-mono">A·D / W·S</span></div>
-            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">상·하 이동 / 빠른 이동</span><span class="font-mono">E·Q / Shift</span></div>
-            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">3D 시점 회전</span><span class="font-mono">좌클릭 드래그 / 1손가락</span></div>
-            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">확대 · 축소</span><span class="font-mono">스크롤 휠 / 2손가락 핀치</span></div>
-            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">천체 포커스 / 전체 보기</span><span class="font-mono">천체 클릭 / 빈공간 더블클릭</span></div>
-            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">이전 / 다음 천체 카메라 이동</span><span class="font-mono">← / →</span></div>
-            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">집중 보기 (패널 숨기기)</span><span class="font-mono">F</span></div>
-            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">카메라 초기화 / 라벨·격자</span><span class="font-mono">R / L·G</span></div>
-            <div class="flex justify-between py-1"><span class="text-[var(--muted-foreground)]">스케일 투어 재생·정지</span><span class="font-mono">Space</span></div>
+            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span data-i18n="helpWasd" class="text-[var(--muted-foreground)]">Strafe Left/Right · Zoom</span><span class="font-mono">A·D / W·S</span></div>
+            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span data-i18n="helpQe" class="text-[var(--muted-foreground)]">Move Up/Down · Boost</span><span class="font-mono">E·Q / Shift</span></div>
+            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span data-i18n="helpOrbit" class="text-[var(--muted-foreground)]">3D Orbit Camera</span><span data-i18n="helpOrbitKey" class="font-mono">Left Drag / 1-Finger</span></div>
+            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span data-i18n="helpZoom" class="text-[var(--muted-foreground)]">Zoom In · Out</span><span data-i18n="helpZoomKey" class="font-mono">Scroll / Pinch</span></div>
+            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span data-i18n="helpFocus" class="text-[var(--muted-foreground)]">Focus / Frame All</span><span data-i18n="helpFocusKey" class="font-mono">Click / Dbl-Click</span></div>
+            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span data-i18n="helpPrevNext" class="text-[var(--muted-foreground)]">Prev / Next Reveal Cam</span><span class="font-mono">← / →</span></div>
+            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span data-i18n="helpTheater" class="text-[var(--muted-foreground)]">Focus / Theater Mode</span><span class="font-mono">F</span></div>
+            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span data-i18n="helpResetGrid" class="text-[var(--muted-foreground)]">Reset Cam / Labels·Grid</span><span class="font-mono">R / L·G</span></div>
+            <div class="flex justify-between py-1"><span data-i18n="helpTour" class="text-[var(--muted-foreground)]">Play / Pause Auto Tour</span><span class="font-mono">Space</span></div>
           </div>
         </div>
       </div>
@@ -434,8 +440,8 @@
       <!-- WebGL Fallback -->
       <div id="webglError" class="hidden absolute inset-0 flex items-center justify-center p-6 bg-black text-white text-center z-40">
         <div class="max-w-md space-y-2">
-          <h2 class="text-base font-semibold">WebGL 3D 컨텍스트를 초기화할 수 없습니다</h2>
-          <p class="text-xs text-white/70">브라우저의 하드웨어 가속 또는 WebGL 설정을 확인해 주세요.</p>
+          <h2 data-i18n="webglErrTitle" class="text-base font-semibold">Unable to initialize WebGL 3D context</h2>
+          <p data-i18n="webglErrDesc" class="text-xs text-white/70">Please check your browser hardware acceleration or WebGL settings.</p>
         </div>
       </div>
     </div>
@@ -449,12 +455,12 @@
   // 1. ASTRONOMICAL CATALOG (31 Known Celestial Bodies)
   // =========================================================================
   const CATEGORIES = [
-    { id: 'all', label: '전체' },
-    { id: 'moon', label: '위성·왜행성' },
-    { id: 'terrestrial', label: '암석·외계' },
-    { id: 'giant', label: '가스·얼음' },
-    { id: 'star', label: '주계열·백색왜성' },
-    { id: 'supergiant', label: '거성·초거성' }
+    { id: 'all',         labelEn: 'All',            labelKo: '전체' },
+    { id: 'moon',        labelEn: 'Moons & Dwarfs', labelKo: '위성·왜행성' },
+    { id: 'terrestrial', labelEn: 'Rocky & Exo',    labelKo: '암석·외계' },
+    { id: 'giant',       labelEn: 'Gas & Ice',      labelKo: '가스·얼음' },
+    { id: 'star',        labelEn: 'Main Seq & WD',  labelKo: '주계열·백색왜성' },
+    { id: 'supergiant',  labelEn: 'Giants & Super', labelKo: '거성·초거성' }
   ];
 
   const BODIES = [
@@ -714,22 +720,241 @@
   const BODY_MAP = new Map();
   BODIES.forEach((b, idx) => { b.index = idx; BODY_MAP.set(b.id, b); });
 
+  const EN_META = {
+    'ceres':           { type: 'Dwarf Planet (Asteroid Belt)', mass: '0.00016 M⊕', dist: '2.77 AU', desc: 'The largest object in the main asteroid belt between Mars and Jupiter, and the only inner-Solar-System dwarf planet.' },
+    'pluto':           { type: 'Dwarf Planet (Kuiper Belt)',   mass: '0.0022 M⊕',  dist: '39.5 AU', desc: 'An icy Kuiper Belt world famous for its heart-shaped nitrogen glacier basin, Sputnik Planitia.' },
+    'europa':          { type: 'Moon of Jupiter',              mass: '0.0080 M⊕',  dist: '5.20 AU', desc: 'Beneath its fractured ice crust lies a global subsurface ocean holding more water than all of Earth’s oceans combined.' },
+    'moon':            { type: 'Moon of Earth',                mass: '0.0123 M⊕',  dist: '384,400 km', desc: 'At ~27% of Earth’s diameter, our Moon is unusually large relative to its host planet compared to other Solar System moons.' },
+    'mercury':         { type: 'Terrestrial Planet',           mass: '0.055 M⊕',   dist: '0.39 AU', desc: 'The smallest planet in the Solar System—smaller in diameter than both Ganymede and Titan.' },
+    'titan':           { type: 'Moon of Saturn',               mass: '0.0225 M⊕',  dist: '9.54 AU', desc: 'Wrapped in a dense nitrogen haze with liquid methane rivers and lakes; larger in diameter than the planet Mercury.' },
+    'ganymede':        { type: 'Moon of Jupiter',              mass: '0.0248 M⊕',  dist: '5.20 AU', desc: 'The largest moon in the Solar System and the only known moon to generate its own intrinsic magnetic field.' },
+    'mars':            { type: 'Terrestrial Planet',           mass: '0.107 M⊕',   dist: '1.52 AU', desc: 'The rusty Red Planet—about 53% of Earth’s diameter and roughly 15% of Earth’s volume.' },
+    'sirius-b':        { type: 'White Dwarf (DA2)',            mass: '1.018 M☉',   dist: '8.6 ly',  desc: 'A super-dense stellar remnant packing the entire mass of the Sun into a sphere slightly smaller than Earth.' },
+    'trappist-1e':     { type: 'Habitable-Zone Exoplanet',     mass: '0.692 M⊕',   dist: '40.7 ly', desc: 'An Earth-sized (~0.92×) rocky exoplanet orbiting a cool red dwarf inside the liquid-water habitable zone.' },
+    'venus':           { type: 'Terrestrial Planet',           mass: '0.815 M⊕',   dist: '0.72 AU', desc: 'At 95% of Earth’s diameter, Venus is Earth’s size twin, yet a runaway greenhouse heats its surface above 460°C.' },
+    'earth':           { type: 'Terrestrial Planet (Ref)',     mass: '1.00 M⊕',    dist: '0 km (Ref)', desc: 'Our blue ocean world of continents, clouds, and life—the baseline reference for cosmic scale comparison.' },
+    'kepler-452b':     { type: 'Super-Earth Exoplanet',        mass: '~5 M⊕',      dist: '1,800 ly', desc: 'A ~1.63× Earth-diameter super-Earth orbiting inside the habitable zone of a Sun-like star.' },
+    'neptune':         { type: 'Ice Giant',                    mass: '17.15 M⊕',   dist: '30.1 AU', desc: 'Our outermost major planet, swept by supersonic winds exceeding 2,100 km/h across its deep azure atmosphere.' },
+    'uranus':          { type: 'Ice Giant',                    mass: '14.54 M⊕',   dist: '19.2 AU', desc: 'Tilted 97.8° onto its side, Uranus rolls around the Sun with a faint vertical ring system.' },
+    'saturn':          { type: 'Gas Giant',                    mass: '95.16 M⊕',   dist: '9.54 AU', desc: 'The second-largest planet in our Solar System, crowned by an iconic icy ring system spanning ~282,000 km.' },
+    'jupiter':         { type: 'Gas Giant',                    mass: '317.8 M⊕',   dist: '5.20 AU', desc: 'The largest planet in the Solar System—large enough to fit over 1,300 Earths inside, home to the Great Red Spot.' },
+    'proxima':         { type: 'Red Dwarf (M5.5Ve)',           mass: '0.122 M☉',   dist: '4.24 ly', desc: 'The closest star to our Solar System—a compact red dwarf only ~1.54× the diameter of Jupiter.' },
+    'wasp-12b':        { type: 'Ultra-Hot Jupiter Exoplanet',  mass: '467 M⊕',     dist: '1,410 ly', desc: 'Puffed up by intense stellar radiation, this bloated planet is wider in diameter than the star Proxima Centauri.' },
+    'sun':             { type: 'Yellow Dwarf (G2V)',           mass: '1.00 M☉',    dist: '1.00 AU (150M km)', desc: 'Holds 99.86% of the Solar System’s mass; ~109× Earth’s diameter and ~1.3 million Earths by volume.' },
+    'sirius-a':        { type: 'Blue-White Star (A1V)',        mass: '2.06 M☉',    dist: '8.6 ly',  desc: 'The brightest star in Earth’s night sky—1.71× the Sun’s diameter and 25× more luminous.' },
+    'vega':            { type: 'Blue-White Star (A0V)',        mass: '2.14 M☉',    dist: '25 ly',   desc: 'A rapidly spinning star in Lyra whose extreme rotation noticeably flattens its poles and bulges its equator.' },
+    'pollux':          { type: 'Orange Giant (K0III)',         mass: '1.91 M☉',    dist: '33.8 ly', desc: 'One of the closest giant stars to Earth, glowing at roughly 9× the Sun’s diameter in Gemini.' },
+    'arcturus':        { type: 'Orange-Red Giant (K1.5III)',   mass: '1.08 M☉',    dist: '36.7 ly', desc: 'Nearly the same mass as our Sun, yet evolved and expanded to 25.4× the Sun’s diameter.' },
+    'aldebaran':       { type: 'Red Giant (K5III)',            mass: '1.16 M☉',    dist: '65.3 ly', desc: 'The fiery eye of Taurus, an aging orange-red giant spanning about 44× the diameter of the Sun.' },
+    'rigel':           { type: 'Blue Supergiant (B8Ia)',       mass: '21 M☉',      dist: '860 ly',  desc: 'Orion’s brightest star—a dazzling blue supergiant ~79× wider than the Sun and 120,000× more luminous.' },
+    'antares':         { type: 'Red Supergiant (M1.5Iab)',     mass: '12 M☉',      dist: '550 ly',  desc: 'The crimson heart of Scorpius. Placed at the Sun’s center, its surface would engulf the orbit of Mars.' },
+    'betelgeuse':      { type: 'Red Supergiant (M1-2Ia)',      mass: '16.5 M☉',    dist: '548 ly',  desc: 'A colossal red supergiant on Orion’s shoulder measuring ~764× the diameter of our Sun.' },
+    'vy-cma':          { type: 'Red Hypergiant',               mass: '17 M☉',      dist: '3,900 ly', desc: 'An extreme red hypergiant (~1,420× Sun’s diameter) shedding vast asymmetric nebulae via intense stellar winds.' },
+    'uy-scuti':        { type: 'Red Supergiant (M4Ia)',        mass: '~8.5 M☉',    dist: '5,200 ly', desc: 'At ~1,708× the Sun’s diameter, roughly 5 billion Suns could fit inside its immense volume.' },
+    'stephenson-2-18': { type: 'Red Hypergiant (M6)',          mass: '~30 M☉',     dist: '19,000 ly', desc: 'Among the largest known stars (~2,150× Sun’s diameter). At the Sun’s position, its photosphere would swallow Saturn’s orbit.' }
+  };
+
+  const I18N = {
+    en: {
+      pageTitle: 'Cosmic Scale 3D — Interactive 3D Star & Planet Size Comparison',
+      appTitle: 'Cosmic Scale 3D',
+      appSubtitle: '3D Star & Planet Size Comparison · 1:1 Scale',
+      modeCompare: 'Compare Stage',
+      modeLadder: 'Scale Journey',
+      layoutLineup: 'Lineup',
+      layoutNested: 'Nested',
+      layoutLineupTip: 'Side-by-side 1:1 lineup',
+      layoutNestedTip: 'Concentric cutaway volume comparison',
+      alignBottom: 'Floor Align',
+      alignCenter: 'Center Align',
+      alignTip: 'Toggle vertical alignment',
+      btnLabels: 'Labels',
+      btnGrid: 'Grid',
+      btnSpin: 'Spin',
+      labelsTip: 'Toggle Labels (L)',
+      gridTip: 'Toggle Scale Grid (G)',
+      spinTip: 'Toggle Rotation',
+      theaterTip: 'Focus / Theater Mode (F)',
+      helpTip: 'Controls & Shortcuts (?)',
+      resetCamTip: 'Reset Camera (R)',
+      toggleLeftTip: 'Toggle Catalog Panel (1)',
+      toggleRightTip: 'Toggle Inspector Panel (2)',
+      zoomInTip: 'Zoom In (+)',
+      zoomOutTip: 'Zoom Out (-)',
+      zoomInBtn: 'Zoom In',
+      presetsHeading: 'Curated Presets',
+      searchPlaceholder: 'Search (Earth, Sun, Betelgeuse...)',
+      addEarthBtn: '+ Earth',
+      addEarthTip: 'Add Earth to stage for comparison',
+      noSearchResults: 'No matching celestial bodies.',
+      statDiameterLabel: 'Mean Diameter',
+      statLightLabel: 'Light Across Diameter',
+      statMassLabel: 'Mass',
+      statTempLabel: 'Surface Temp / Dist',
+      refCompareHeading: 'Size vs Reference',
+      stageRankingHeading: 'Active Stage Ranking',
+      clickToFocus: 'Click to focus',
+      setRef: 'Set Ref',
+      currentRef: 'Current Ref',
+      refTag: '(Ref)',
+      removeTitle: 'Remove',
+      prevBtn: 'Prev',
+      nextBtn: 'Next',
+      prevBodyTip: 'Previous Body (←)',
+      nextBodyTip: 'Next Body (→)',
+      footerHint: 'WASD Strafe·Zoom · Next(→) Reveal Cam · Drag Orbit · F Focus Mode',
+      ladderPrev: '◀ Prev',
+      ladderNext: 'Next ▶',
+      tourPlay: '▶ Auto Tour',
+      tourPause: '⏸ Pause',
+      tourSpeedTip: 'Change Auto Tour Speed',
+      hudCompareLineup: '1:1 True Scale · Lineup',
+      hudCompareNested: '1:1 True Scale · Nested Cutaway',
+      hudLadder: '1:1 True Scale · Scale Journey',
+      gridPrefix: 'Grid =',
+      distFromEarthPrefix: 'Distance:',
+      sameAsRef: 'This body is currently your 1.00× reference. Click another body or change the reference selector to compare.',
+      ratioDiameter: 'Diameter',
+      ratioArea: 'Surface Area',
+      ratioVolume: 'Volume',
+      logScaleLabel: 'Log Scale Position (Ceres → Stephenson 2-18)',
+      helpTitle: 'Controls & Shortcuts',
+      helpWasd: 'Strafe Left/Right · Zoom',
+      helpQe: 'Move Up/Down · Boost',
+      helpOrbit: '3D Orbit Camera',
+      helpOrbitKey: 'Left Drag / 1-Finger',
+      helpZoom: 'Zoom In · Out',
+      helpZoomKey: 'Scroll / Pinch',
+      helpFocus: 'Focus / Frame All',
+      helpFocusKey: 'Click / Dbl-Click',
+      helpPrevNext: 'Prev / Next Reveal Cam',
+      helpTheater: 'Focus / Theater Mode',
+      helpResetGrid: 'Reset Cam / Labels·Grid',
+      helpTour: 'Play / Pause Auto Tour',
+      webglErrTitle: 'Unable to initialize WebGL 3D context',
+      webglErrDesc: 'Please check your browser hardware acceleration or WebGL settings.'
+    },
+    ko: {
+      pageTitle: 'Cosmic Scale 3D — 알려진 별과 행성 3D 크기 비교',
+      appTitle: '우주 천체 3D 크기 비교',
+      appSubtitle: 'Cosmic Scale 3D · 1:1 실측 비율',
+      modeCompare: '비교 스테이지',
+      modeLadder: '스케일 여행',
+      layoutLineup: '나란히',
+      layoutNested: '겹쳐보기',
+      layoutLineupTip: '나란히 1:1 배치',
+      layoutNestedTip: '겹쳐서 부피 단면 비교',
+      alignBottom: '바닥 정렬',
+      alignCenter: '중심 정렬',
+      alignTip: '정렬 기준 전환',
+      btnLabels: '라벨',
+      btnGrid: '격자',
+      btnSpin: '자전',
+      labelsTip: '라벨 표시 전환 (L)',
+      gridTip: '눈금 격자 표시 전환 (G)',
+      spinTip: '자전 애니메이션',
+      theaterTip: '전체화면 집중 보기 (F)',
+      helpTip: '조작 및 단축키 안내 (?)',
+      resetCamTip: '카메라 전체 보기 (R)',
+      toggleLeftTip: '천체 목록 패널 (1)',
+      toggleRightTip: '천체 상세 정보 패널 (2)',
+      zoomInTip: '확대 (+)',
+      zoomOutTip: '축소 (-)',
+      zoomInBtn: '줌인',
+      presetsHeading: '추천 비교 프리셋',
+      searchPlaceholder: '천체 검색 (지구, 태양, 베텔게우스...)',
+      addEarthBtn: '+ 지구',
+      addEarthTip: '현재 스테이지에 지구 즉시 추가',
+      noSearchResults: '일치하는 천체가 없습니다.',
+      statDiameterLabel: '평균 지름',
+      statLightLabel: '빛이 지름 통과',
+      statMassLabel: '질량',
+      statTempLabel: '표면 온도 / 거리',
+      refCompareHeading: '기준 천체 대비 크기',
+      stageRankingHeading: '현재 배치 천체 비교',
+      clickToFocus: '클릭하여 포커스',
+      setRef: '기준 설정',
+      currentRef: '현재 기준',
+      refTag: '(기준)',
+      removeTitle: '제거',
+      prevBtn: '이전',
+      nextBtn: '다음',
+      prevBodyTip: '이전 천체로 카메라 이동 (←)',
+      nextBodyTip: '다음 천체로 카메라 이동 (→)',
+      footerHint: 'WASD 횡이동·줌 · 다음(→) 카메라 연출 · 드래그 회전 · F 집중 보기',
+      ladderPrev: '◀ 이전',
+      ladderNext: '다음 ▶',
+      tourPlay: '▶ 자동 투어',
+      tourPause: '⏸ 일시정지',
+      tourSpeedTip: '자동 투어 속도 변경',
+      hudCompareLineup: '1:1 실측 · 나란히 비교',
+      hudCompareNested: '1:1 실측 · 겹쳐보기 단면',
+      hudLadder: '1:1 실측 · 우주 스케일 여행',
+      gridPrefix: '격자 1칸 =',
+      distFromEarthPrefix: '지구로부터',
+      sameAsRef: '선택한 천체가 현재 비교 기준(1.00배)입니다. 다른 천체를 클릭하거나 기준 천체를 바꿔 비교해 보세요.',
+      ratioDiameter: '지름 배수',
+      ratioArea: '표면적 배수',
+      ratioVolume: '부피 배수',
+      logScaleLabel: '로그 스케일 위치 (세레스 → 스티븐슨 2-18)',
+      helpTitle: '조작 및 단축키 안내',
+      helpWasd: '좌·우 횡이동 / 전·후 줌',
+      helpQe: '상·하 이동 / 빠른 이동',
+      helpOrbit: '3D 시점 회전',
+      helpOrbitKey: '좌클릭 드래그 / 1손가락',
+      helpZoom: '확대 · 축소',
+      helpZoomKey: '스크롤 휠 / 2손가락 핀치',
+      helpFocus: '천체 포커스 / 전체 보기',
+      helpFocusKey: '천체 클릭 / 빈공간 더블클릭',
+      helpPrevNext: '이전 / 다음 천체 카메라 이동',
+      helpTheater: '집중 보기 (패널 숨기기)',
+      helpResetGrid: '카메라 초기화 / 라벨·격자',
+      helpTour: '스케일 투어 재생·정지',
+      webglErrTitle: 'WebGL 3D 컨텍스트를 초기화할 수 없습니다',
+      webglErrDesc: '브라우저의 하드웨어 가속 또는 WebGL 설정을 확인해 주세요.'
+    }
+  };
+
   const PRESETS = [
-    { id: 'solar-planets', label: '태양계 8행성', ids: ['mercury', 'mars', 'venus', 'earth', 'neptune', 'uranus', 'saturn', 'jupiter'], focus: 'saturn', ref: 'earth' },
-    { id: 'earth-jup-sun', label: '지구→목성→태양', ids: ['earth', 'jupiter', 'sun'], focus: 'sun', ref: 'earth' },
-    { id: 'giant-stars', label: '거대 항성 열전', ids: ['sun', 'arcturus', 'rigel', 'betelgeuse', 'stephenson-2-18'], focus: 'betelgeuse', ref: 'sun' },
-    { id: 'sirius-b', label: '시리우스 B의 충격', ids: ['moon', 'sirius-b', 'earth', 'sun'], focus: 'sirius-b', ref: 'earth' },
-    { id: 'rocky-moons', label: '암석·위성 비교', ids: ['ceres', 'pluto', 'moon', 'mercury', 'ganymede', 'mars', 'earth'], focus: 'earth', ref: 'moon' },
-    { id: 'exoplanets', label: '외계행성 vs 왜성', ids: ['earth', 'trappist-1e', 'kepler-452b', 'jupiter', 'proxima', 'wasp-12b'], focus: 'wasp-12b', ref: 'earth' }
+    { id: 'solar-planets', labelEn: 'Solar System (8)',  labelKo: '태양계 8행성',     ids: ['mercury', 'mars', 'venus', 'earth', 'neptune', 'uranus', 'saturn', 'jupiter'], focus: 'saturn', ref: 'earth' },
+    { id: 'earth-jup-sun', labelEn: 'Earth→Jup→Sun',     labelKo: '지구→목성→태양',   ids: ['earth', 'jupiter', 'sun'], focus: 'sun', ref: 'earth' },
+    { id: 'giant-stars',   labelEn: 'Giant Stars',       labelKo: '거대 항성 열전',   ids: ['sun', 'arcturus', 'rigel', 'betelgeuse', 'stephenson-2-18'], focus: 'betelgeuse', ref: 'sun' },
+    { id: 'sirius-b',      labelEn: 'Sirius B Twist',    labelKo: '시리우스 B의 충격', ids: ['moon', 'sirius-b', 'earth', 'sun'], focus: 'sirius-b', ref: 'earth' },
+    { id: 'rocky-moons',   labelEn: 'Rocky & Moons',     labelKo: '암석·위성 비교',   ids: ['ceres', 'pluto', 'moon', 'mercury', 'ganymede', 'mars', 'earth'], focus: 'earth', ref: 'moon' },
+    { id: 'exoplanets',    labelEn: 'Exoplanets vs Star', labelKo: '외계행성 vs 왜성', ids: ['earth', 'trappist-1e', 'kepler-452b', 'jupiter', 'proxima', 'wasp-12b'], focus: 'wasp-12b', ref: 'earth' }
   ];
 
   const MILESTONE_IDS = ['ceres', 'moon', 'earth', 'jupiter', 'sun', 'arcturus', 'betelgeuse', 'stephenson-2-18'];
   const TOUR_SPEEDS = [0.5, 1.0, 2.0];
 
+  function getInitialLang() {
+    try {
+      const saved = localStorage.getItem('cosmic-scale-lang');
+      if (saved === 'en' || saved === 'ko') return saved;
+    } catch (_) {}
+    return 'en'; // English default
+  }
+
   // =========================================================================
-  // 2. FORMATTING & VISUAL HELPERS
+  // 2. LOCALIZED DATA & FORMATTING HELPERS
   // =========================================================================
+  function t(key) {
+    return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+  }
+
+  function bodyName(b)    { return state.lang === 'en' ? b.nameEn : b.nameKo; }
+  function bodySubName(b) { return state.lang === 'en' ? b.nameKo : b.nameEn; }
+  function bodyType(b)    { return state.lang === 'en' ? (EN_META[b.id]?.type || b.typeLabel) : b.typeLabel; }
+  function bodyMass(b)    { return state.lang === 'en' ? (EN_META[b.id]?.mass || b.massLabel) : b.massLabel; }
+  function bodyDist(b)    { return state.lang === 'en' ? (EN_META[b.id]?.dist || b.distLabel) : b.distLabel; }
+  function bodyDesc(b)    { return state.lang === 'en' ? (EN_META[b.id]?.desc || b.desc) : b.desc; }
+
   function formatKm(km) {
+    if (state.lang === 'en') {
+      if (km >= 1e9) return (km / 1e9).toFixed(2).replace(/\.?0+$/, '') + 'B km';
+      if (km >= 1e6) return (km / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M km';
+      return Math.round(km).toLocaleString('en-US') + ' km';
+    }
     if (km >= 1e8) {
       const v = km / 1e8;
       return (Number.isInteger(v) ? v.toString() : v.toFixed(2).replace(/\.?0+$/, '')) + '억 km';
@@ -739,16 +964,27 @@
   }
 
   function formatKmExact(km) {
+    if (state.lang === 'en') {
+      if (km >= 1e9) return (km / 1e9).toFixed(2) + 'B km (' + Math.round(km).toLocaleString('en-US') + ')';
+      return Math.round(km).toLocaleString('en-US') + ' km';
+    }
     if (km >= 1e8) return (km / 1e8).toFixed(2) + '억 km (' + Math.round(km).toLocaleString('ko-KR') + ')';
     return Math.round(km).toLocaleString('ko-KR') + ' km';
   }
 
-  function formatKoreanCount(n) {
+  function formatCount(n) {
     if (!isFinite(n)) return '-';
     if (n < 0.0001) return n.toExponential(2);
     if (n < 0.01) return n.toFixed(4);
     if (n < 10) return n.toFixed(2);
     if (n < 1000) return n.toFixed(1);
+    if (state.lang === 'en') {
+      if (n < 1e6) return Math.round(n).toLocaleString('en-US');
+      if (n < 1e9) return (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M';
+      if (n < 1e12) return (n / 1e9).toFixed(2).replace(/\.?0+$/, '') + 'B';
+      if (n < 1e15) return (n / 1e12).toFixed(2).replace(/\.?0+$/, '') + 'T';
+      return n.toExponential(2);
+    }
     if (n < 1e4) return Math.round(n).toLocaleString('ko-KR');
     if (n < 1e8) return (n / 1e4).toFixed(1) + '만';
     if (n < 1e12) return (n / 1e8).toFixed(2) + '억';
@@ -760,28 +996,34 @@
   function formatLightTime(km) {
     const s = km / 299792.458;
     if (s < 0.01) return (s * 1000).toFixed(1) + ' ms';
+    if (state.lang === 'en') {
+      if (s < 1) return s.toFixed(3) + ' s';
+      if (s < 60) return s.toFixed(2) + ' s';
+      if (s < 3600) return `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`;
+      return `${Math.floor(s / 3600)}h ${Math.round((s % 3600) / 60)}m`;
+    }
     if (s < 1) return s.toFixed(3) + '초';
     if (s < 60) return s.toFixed(2) + '초';
-    if (s < 3600) {
-      const m = Math.floor(s / 60);
-      const r = Math.round(s % 60);
-      return `${m}분 ${r}초`;
-    }
-    const h = Math.floor(s / 3600);
-    const m = Math.round((s % 3600) / 60);
-    return `${h}시간 ${m}분`;
+    if (s < 3600) return `${Math.floor(s / 60)}분 ${Math.round(s % 60)}초`;
+    return `${Math.floor(s / 3600)}시간 ${Math.round((s % 3600) / 60)}분`;
   }
 
-  // Commercial airliner (900 km/h) equatorial circumnavigation time
   function formatJetCircumference(km) {
-    const circum = Math.PI * km;
-    const hours = circum / 900;
+    const hours = (Math.PI * km) / 900;
+    if (state.lang === 'en') {
+      if (hours < 48) return `Airliner lap: ${hours.toFixed(1)}h`;
+      const days = hours / 24;
+      if (days < 365) return `Airliner lap: ${Math.round(days).toLocaleString('en-US')}d`;
+      const years = days / 365.25;
+      if (years < 10000) return `Airliner lap: ${Math.round(years).toLocaleString('en-US')} yrs`;
+      return `Airliner lap: ${formatCount(years)} yrs`;
+    }
     if (hours < 48) return `여객기 일주 ${hours.toFixed(1)}시간`;
     const days = hours / 24;
     if (days < 365) return `여객기 일주 ${Math.round(days).toLocaleString('ko-KR')}일`;
     const years = days / 365.25;
     if (years < 10000) return `여객기 일주 ${Math.round(years).toLocaleString('ko-KR')}년`;
-    return `여객기 일주 ${formatKoreanCount(years)}년`;
+    return `여객기 일주 ${formatCount(years)}년`;
   }
 
   function orbStyleFor(b) {
@@ -798,6 +1040,7 @@
   // 3. APPLICATION STATE
   // =========================================================================
   const state = {
+    lang: getInitialLang(),
     mode: 'compare',
     layout: 'lineup',
     align: 'bottom',
@@ -1738,15 +1981,17 @@
     const ratio = toBody.diameterKm / fromBody.diameterKm;
     const volRatio = ratio * ratio * ratio;
     elCtFromDot.style.background = fromBody.uiColor;
-    elCtFromName.textContent = fromBody.nameKo;
+    elCtFromName.textContent = bodyName(fromBody);
     elCtToDot.style.background = toBody.uiColor;
-    elCtToName.textContent = toBody.nameKo;
-    if (ratio >= 1.02) {
-      elCtRatioText.textContent = `지름 ${formatKoreanCount(ratio)}배 ↑ · 부피 ${formatKoreanCount(volRatio)}배`;
-    } else if (ratio <= 0.98) {
-      elCtRatioText.textContent = `지름 1/${formatKoreanCount(1 / ratio)} ↓`;
+    elCtToName.textContent = bodyName(toBody);
+    if (state.lang === 'en') {
+      if (ratio >= 1.02) elCtRatioText.textContent = `${formatCount(ratio)}× diameter ↑ · ${formatCount(volRatio)}× volume`;
+      else if (ratio <= 0.98) elCtRatioText.textContent = `1/${formatCount(1 / ratio)} diameter ↓`;
+      else elCtRatioText.textContent = `Similar size (${ratio.toFixed(2)}×)`;
     } else {
-      elCtRatioText.textContent = `비슷한 크기 (${ratio.toFixed(2)}배)`;
+      if (ratio >= 1.02) elCtRatioText.textContent = `지름 ${formatCount(ratio)}배 ↑ · 부피 ${formatCount(volRatio)}배`;
+      else if (ratio <= 0.98) elCtRatioText.textContent = `지름 1/${formatCount(1 / ratio)} ↓`;
+      else elCtRatioText.textContent = `비슷한 크기 (${ratio.toFixed(2)}배)`;
     }
     elTransitionBanner.classList.remove('opacity-0', '-translate-y-1');
     elTransitionBanner.classList.add('opacity-100', 'translate-y-0');
@@ -2230,7 +2475,7 @@
         gl.drawArrays(gl.LINE_LOOP, 0, geoCircle.count);
       }
 
-      hudScaleGridBadge.textContent = `격자 1칸 = ${formatKm(currentGridStepKm)}`;
+      hudScaleGridBadge.textContent = `${t('gridPrefix')} ${formatKm(currentGridStepKm)}`;
       hudScaleGridBadge.classList.remove('hidden');
       hudScaleSep.classList.remove('hidden');
     } else {
@@ -2406,8 +2651,9 @@
         const anchorY = isTiny ? centerProj.y : topProj.y;
         const labelX = Math.max(safeLeft, Math.min(safeRight, anchorX));
         const baseY = Math.max(66, Math.min(cssH - 86, anchorY - (isTiny ? 22 : 12)));
-        const estWidth = Math.max(96, (b.nameKo.length * 10.5) + 74);
-        candidates.push({ n, b, isTiny, isFocus, x: labelX, y: baseY, anchorX, anchorY, w: estWidth });
+        const dispName = bodyName(b);
+        const estWidth = Math.max(96, (dispName.length * (state.lang === 'en' ? 6.8 : 10.5)) + 74);
+        candidates.push({ n, b, dispName, isTiny, isFocus, x: labelX, y: baseY, anchorX, anchorY, w: estWidth });
       }
 
       // Priority: focused first, then larger spheres
@@ -2432,7 +2678,7 @@
       }
 
       for (const c of placed) {
-        const { b, isTiny, isFocus } = c;
+        const { b, dispName, isTiny, isFocus } = c;
         activeIds.add(b.id);
         let el = labelPool.get(b.id);
         if (!el) {
@@ -2459,7 +2705,7 @@
         const html = `
           <div class="px-2 py-0.5 rounded-full border backdrop-blur-md transition-colors ${pillBg} flex items-center gap-1.5 whitespace-nowrap">
             <span class="w-2 h-2 rounded-full shrink-0" style="background:${b.uiColor}"></span>
-            <span class="text-[11px] font-semibold leading-tight">${b.nameKo}</span>
+            <span class="text-[11px] font-semibold leading-tight">${dispName}</span>
             <span class="text-[10px] font-mono tabular-nums ${subText}">${formatKm(b.diameterKm)}</span>
           </div>
         `;
@@ -2493,7 +2739,9 @@
     if (tinyCandidate && state.mode === 'compare') {
       const largest = sceneNodes[sceneNodes.length - 1];
       const ratio = largest ? (largest.body.diameterKm / tinyCandidate.body.diameterKm) : 1;
-      tinyHintText.textContent = `${tinyCandidate.body.nameKo}은(는) ${largest.body.nameKo}보다 ${formatKoreanCount(ratio)}배 작아 점으로 보입니다`;
+      tinyHintText.textContent = state.lang === 'en'
+        ? `${bodyName(tinyCandidate.body)} is ${formatCount(ratio)}× smaller than ${bodyName(largest.body)}`
+        : `${bodyName(tinyCandidate.body)}은(는) ${bodyName(largest.body)}보다 ${formatCount(ratio)}배 작아 점으로 보입니다`;
       tinyHintEl.classList.remove('hidden');
     } else {
       tinyHintEl.classList.add('hidden');
@@ -2714,13 +2962,55 @@
     theaterBtn.className = `hidden sm:inline-flex p-1.5 rounded-lg border transition-colors ${isTheater ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'border-[var(--border)] hover:bg-[var(--secondary)]'}`;
   }
 
+  function populateRefSelect() {
+    elRefSelect.innerHTML = BODIES.map(b => `<option value="${b.id}">${bodyName(b)} (${formatKm(b.diameterKm)})</option>`).join('');
+    elRefSelect.value = state.referenceId;
+  }
+
+  function applyLanguage(nextLang) {
+    state.lang = (nextLang === 'ko') ? 'ko' : 'en';
+    try { localStorage.setItem('cosmic-scale-lang', state.lang); } catch (_) {}
+    document.documentElement.lang = state.lang;
+    document.title = t('pageTitle');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+      el.title = t(el.dataset.i18nTitle);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      el.placeholder = t(el.dataset.i18nPlaceholder);
+    });
+
+    const elLadderMaxKm = document.getElementById('ladderMaxKm');
+    if (elLadderMaxKm) elLadderMaxKm.textContent = formatKm(BODIES[BODIES.length - 1].diameterKm);
+
+    const activeLangCls = 'px-1.5 py-1 rounded-md text-[11px] font-semibold transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]';
+    const idleLangCls   = 'px-1.5 py-1 rounded-md text-[11px] font-semibold transition-colors text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+    document.getElementById('langEn').className = state.lang === 'en' ? activeLangCls : idleLangCls;
+    document.getElementById('langKo').className = state.lang === 'ko' ? activeLangCls : idleLangCls;
+
+    populateRefSelect();
+    updateToolbarUI();
+    updateLadderPlayBtn();
+    renderPresets();
+    renderCategoryTabs();
+    renderCatalog();
+    renderActiveChips();
+    renderInspector();
+    renderLadderMilestones();
+    if (state.mode === 'ladder') syncLadderFromPos(false);
+  }
+
   function renderPresets() {
     elPresetGrid.innerHTML = PRESETS.map(p => {
       const active = state.activePresetId === p.id;
       const cls = active
         ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-semibold'
         : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--secondary)]';
-      return `<button data-preset="${p.id}" class="px-2 py-1.5 rounded-lg text-xs border truncate transition-colors ${cls}">${p.label}</button>`;
+      const label = state.lang === 'en' ? p.labelEn : p.labelKo;
+      return `<button data-preset="${p.id}" class="px-2 py-1.5 rounded-lg text-xs border truncate transition-colors ${cls}">${label}</button>`;
     }).join('');
   }
 
@@ -2730,7 +3020,8 @@
       const cls = active
         ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
         : 'bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-[var(--border)]';
-      return `<button data-cat="${c.id}" class="px-2 py-1 rounded-md text-xs font-medium shrink-0 transition-colors ${cls}">${c.label}</button>`;
+      const label = state.lang === 'en' ? c.labelEn : c.labelKo;
+      return `<button data-cat="${c.id}" class="px-2 py-1 rounded-md text-xs font-medium shrink-0 transition-colors ${cls}">${label}</button>`;
     }).join('');
   }
 
@@ -2741,12 +3032,15 @@
 
     const filtered = BODIES.filter(b => {
       if (state.category !== 'all' && b.category !== state.category) return false;
-      if (q && !b.nameKo.toLowerCase().includes(q) && !b.nameEn.toLowerCase().includes(q) && !b.typeLabel.toLowerCase().includes(q)) return false;
+      if (q) {
+        const hay = `${b.nameKo} ${b.nameEn} ${b.typeLabel} ${EN_META[b.id]?.type || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       return true;
     });
 
     if (filtered.length === 0) {
-      elCatalogList.innerHTML = `<div class="py-8 text-center text-xs text-[var(--muted-foreground)]">일치하는 천체가 없습니다.</div>`;
+      elCatalogList.innerHTML = `<div class="py-8 text-center text-xs text-[var(--muted-foreground)]">${t('noSearchResults')}</div>`;
       return;
     }
 
@@ -2767,10 +3061,10 @@
           <span class="${orbCls}" style="${orbStyleFor(b)}"></span>
           <div class="min-w-0 flex-1">
             <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-semibold truncate">${b.nameKo}</span>
+              <span class="text-xs font-semibold truncate">${bodyName(b)}</span>
               <span class="text-[11px] font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${formatKm(b.diameterKm)}</span>
             </div>
-            <div class="text-[11px] text-[var(--muted-foreground)] truncate">${b.nameEn} · ${b.typeLabel}</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] truncate">${bodySubName(b)} · ${bodyType(b)}</div>
           </div>
           ${actionBtn}
         </button>
@@ -2784,7 +3078,7 @@
       .filter(Boolean)
       .sort((a, b) => a.diameterKm - b.diameterKm);
 
-    elStageCount.textContent = `${bodies.length}개 배치`;
+    elStageCount.textContent = state.lang === 'en' ? `${bodies.length} placed` : `${bodies.length}개 배치`;
 
     elActiveChips.innerHTML = bodies.map(b => {
       const isFocus = b.id === state.focusedId;
@@ -2796,10 +3090,10 @@
         <div class="shrink-0 inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-full border text-xs transition-colors ${cls}">
           <button data-chip-focus="${b.id}" class="inline-flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full" style="background:${b.uiColor}"></span>
-            <span>${b.nameKo}</span>
-            ${isRef ? '<span class="text-[10px] opacity-70">(기준)</span>' : ''}
+            <span>${bodyName(b)}</span>
+            ${isRef ? `<span class="text-[10px] opacity-70">${t('refTag')}</span>` : ''}
           </button>
-          ${bodies.length > 1 ? `<button data-chip-remove="${b.id}" title="제거" class="w-4 h-4 rounded-full hover:bg-black/20 flex items-center justify-center text-xs leading-none">×</button>` : ''}
+          ${bodies.length > 1 ? `<button data-chip-remove="${b.id}" title="${t('removeTitle')}" class="w-4 h-4 rounded-full hover:bg-black/20 flex items-center justify-center text-xs leading-none">×</button>` : ''}
         </div>
       `;
     }).join('');
@@ -2813,30 +3107,37 @@
     inspOrb.className = `mini-orb w-8 h-8 ${b.isStar ? 'mini-orb-star' : ''} ${b.ringOuter && b.ringStyle === 0 ? 'mini-orb-ring' : ''}`;
     inspOrb.setAttribute('style', orbStyleFor(b));
 
-    document.getElementById('inspNameKo').textContent = b.nameKo;
-    document.getElementById('inspNameEn').textContent = `${b.nameEn} · ${b.typeLabel}`;
-    document.getElementById('inspDesc').textContent = b.desc;
+    document.getElementById('inspNameKo').textContent = bodyName(b);
+    document.getElementById('inspNameEn').textContent = `${bodySubName(b)} · ${bodyType(b)}`;
+    document.getElementById('inspDesc').textContent = bodyDesc(b);
 
     const earthRatio = b.diameterKm / 12742;
     const sunRatio = b.diameterKm / 1392700;
     document.getElementById('statDiameter').textContent = formatKmExact(b.diameterKm);
-    document.getElementById('statDiameterSub').textContent = b.diameterKm >= 500000
-      ? `태양 × ${formatKoreanCount(sunRatio)} · 지구 × ${formatKoreanCount(earthRatio)}`
-      : `지구 × ${formatKoreanCount(earthRatio)}`;
+    if (state.lang === 'en') {
+      document.getElementById('statDiameterSub').textContent = b.diameterKm >= 500000
+        ? `${formatCount(sunRatio)}× Sun · ${formatCount(earthRatio)}× Earth`
+        : `${formatCount(earthRatio)}× Earth`;
+    } else {
+      document.getElementById('statDiameterSub').textContent = b.diameterKm >= 500000
+        ? `태양 × ${formatCount(sunRatio)} · 지구 × ${formatCount(earthRatio)}`
+        : `지구 × ${formatCount(earthRatio)}`;
+    }
 
+    const locale = state.lang === 'en' ? 'en-US' : 'ko-KR';
     document.getElementById('statLight').textContent = formatLightTime(b.diameterKm);
     document.getElementById('statJet').textContent = formatJetCircumference(b.diameterKm);
-    document.getElementById('statMass').textContent = b.massLabel;
-    document.getElementById('statType').textContent = b.typeLabel;
-    document.getElementById('statTemp').textContent = `${b.tempK.toLocaleString('ko-KR')} K (${Math.round(b.tempK - 273.15).toLocaleString('ko-KR')}°C)`;
-    document.getElementById('statDist').textContent = `지구로부터 ${b.distLabel}`;
+    document.getElementById('statMass').textContent = bodyMass(b);
+    document.getElementById('statType').textContent = bodyType(b);
+    document.getElementById('statTemp').textContent = `${b.tempK.toLocaleString(locale)} K (${Math.round(b.tempK - 273.15).toLocaleString(locale)}°C)`;
+    document.getElementById('statDist').textContent = `${t('distFromEarthPrefix')} ${bodyDist(b)}`;
 
     const btnSetRef = document.getElementById('btnSetRef');
     if (b.id === state.referenceId) {
-      btnSetRef.textContent = '현재 기준';
+      btnSetRef.textContent = t('currentRef');
       btnSetRef.className = 'shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] border border-transparent';
     } else {
-      btnSetRef.textContent = '기준 설정';
+      btnSetRef.textContent = t('setRef');
       btnSetRef.className = 'shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] hover:bg-[var(--secondary)] transition-colors';
     }
 
@@ -2848,18 +3149,29 @@
     const ratioEl = document.getElementById('ratioSummary');
 
     if (b.id === ref.id) {
-      ratioEl.innerHTML = `<div class="text-[var(--muted-foreground)] leading-relaxed">선택한 천체가 현재 비교 기준(1.00배)입니다. 다른 천체를 클릭하거나 기준 천체를 바꿔 비교해 보세요.</div>`;
+      ratioEl.innerHTML = `<div class="text-[var(--muted-foreground)] leading-relaxed">${t('sameAsRef')}</div>`;
     } else {
       const bigger = dRatio >= 1;
       const invD = 1 / dRatio;
       const invVol = 1 / volRatio;
-      const headline = bigger
-        ? `<strong class="text-[var(--foreground)]">${b.nameKo}</strong>은(는) <strong>${ref.nameKo}</strong>보다 지름이 <strong class="font-mono">${formatKoreanCount(dRatio)}배</strong> 큽니다.`
-        : `<strong class="text-[var(--foreground)]">${b.nameKo}</strong>은(는) <strong>${ref.nameKo}</strong> 지름의 <strong class="font-mono">${(dRatio * 100).toFixed(dRatio < 0.01 ? 4 : 2)}%</strong>입니다 (1/${formatKoreanCount(invD)}).`;
-
-      const volLine = bigger
-        ? `${b.nameKo} 안에 ${ref.nameKo}이(가) 부피 기준으로 약 <strong class="font-mono">${formatKoreanCount(volRatio)}개</strong> 들어갑니다.`
-        : `${ref.nameKo} 안에 ${b.nameKo}이(가) 부피 기준으로 약 <strong class="font-mono">${formatKoreanCount(invVol)}개</strong> 들어갑니다.`;
+      const bN = bodyName(b);
+      const rN = bodyName(ref);
+      let headline, volLine;
+      if (state.lang === 'en') {
+        headline = bigger
+          ? `<strong class="text-[var(--foreground)]">${bN}</strong> is <strong class="font-mono">${formatCount(dRatio)}×</strong> wider than <strong>${rN}</strong> in diameter.`
+          : `<strong class="text-[var(--foreground)]">${bN}</strong> is <strong class="font-mono">${(dRatio * 100).toFixed(dRatio < 0.01 ? 4 : 2)}%</strong> of <strong>${rN}</strong>’s diameter (1/${formatCount(invD)}).`;
+        volLine = bigger
+          ? `Roughly <strong class="font-mono">${formatCount(volRatio)}</strong> ${rN}s fit inside ${bN} by volume.`
+          : `Roughly <strong class="font-mono">${formatCount(invVol)}</strong> ${bN}s fit inside ${rN} by volume.`;
+      } else {
+        headline = bigger
+          ? `<strong class="text-[var(--foreground)]">${bN}</strong>은(는) <strong>${rN}</strong>보다 지름이 <strong class="font-mono">${formatCount(dRatio)}배</strong> 큽니다.`
+          : `<strong class="text-[var(--foreground)]">${bN}</strong>은(는) <strong>${rN}</strong> 지름의 <strong class="font-mono">${(dRatio * 100).toFixed(dRatio < 0.01 ? 4 : 2)}%</strong>입니다 (1/${formatCount(invD)}).`;
+        volLine = bigger
+          ? `${bN} 안에 ${rN}이(가) 부피 기준으로 약 <strong class="font-mono">${formatCount(volRatio)}개</strong> 들어갑니다.`
+          : `${rN} 안에 ${bN}이(가) 부피 기준으로 약 <strong class="font-mono">${formatCount(invVol)}개</strong> 들어갑니다.`;
+      }
 
       const logPct = Math.max(4, Math.min(100, (Math.log10(b.diameterKm) - 2.8) / (9.6 - 2.8) * 100));
       const refLogPct = Math.max(4, Math.min(100, (Math.log10(ref.diameterKm) - 2.8) / (9.6 - 2.8) * 100));
@@ -2868,30 +3180,30 @@
         <p class="leading-relaxed text-[var(--muted-foreground)]">${headline}</p>
         <div class="grid grid-cols-3 gap-1.5 pt-1 text-center">
           <div class="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-            <div class="text-[10px] text-[var(--muted-foreground)]">지름 배수</div>
-            <div class="font-mono font-semibold tabular-nums mt-0.5">${formatKoreanCount(dRatio)}×</div>
+            <div class="text-[10px] text-[var(--muted-foreground)]">${t('ratioDiameter')}</div>
+            <div class="font-mono font-semibold tabular-nums mt-0.5">${formatCount(dRatio)}×</div>
           </div>
           <div class="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-            <div class="text-[10px] text-[var(--muted-foreground)]">표면적 배수</div>
-            <div class="font-mono font-semibold tabular-nums mt-0.5">${formatKoreanCount(areaRatio)}×</div>
+            <div class="text-[10px] text-[var(--muted-foreground)]">${t('ratioArea')}</div>
+            <div class="font-mono font-semibold tabular-nums mt-0.5">${formatCount(areaRatio)}×</div>
           </div>
           <div class="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-            <div class="text-[10px] text-[var(--muted-foreground)]">부피 배수</div>
-            <div class="font-mono font-semibold tabular-nums mt-0.5">${formatKoreanCount(volRatio)}×</div>
+            <div class="text-[10px] text-[var(--muted-foreground)]">${t('ratioVolume')}</div>
+            <div class="font-mono font-semibold tabular-nums mt-0.5">${formatCount(volRatio)}×</div>
           </div>
         </div>
         <p class="text-[11px] leading-relaxed text-[var(--muted-foreground)]">${volLine}</p>
         <div class="space-y-1 pt-1">
-          <div class="text-[10px] text-[var(--muted-foreground)]">로그 스케일 위치 (세레스 → 스티븐슨 2-18)</div>
+          <div class="text-[10px] text-[var(--muted-foreground)]">${t('logScaleLabel')}</div>
           <div class="space-y-1">
             <div class="flex items-center gap-2 text-[11px]">
-              <span class="w-16 truncate text-[var(--muted-foreground)]">${ref.nameKo}</span>
+              <span class="w-16 truncate text-[var(--muted-foreground)]">${rN}</span>
               <div class="flex-1 h-1.5 rounded-full bg-[var(--card)] overflow-hidden">
                 <div class="h-full rounded-full opacity-60" style="width:${refLogPct.toFixed(1)}%;background:${ref.uiColor}"></div>
               </div>
             </div>
             <div class="flex items-center gap-2 text-[11px]">
-              <span class="w-16 truncate font-medium">${b.nameKo}</span>
+              <span class="w-16 truncate font-medium">${bN}</span>
               <div class="flex-1 h-1.5 rounded-full bg-[var(--card)] overflow-hidden">
                 <div class="h-full rounded-full" style="width:${logPct.toFixed(1)}%;background:${b.uiColor}"></div>
               </div>
@@ -2915,7 +3227,7 @@
           <div class="flex items-center justify-between text-xs mb-1">
             <span class="font-medium flex items-center gap-1.5 truncate">
               <span class="w-2 h-2 rounded-full shrink-0" style="background:${item.uiColor}"></span>
-              ${item.nameKo}
+              ${bodyName(item)}
             </span>
             <span class="font-mono tabular-nums text-[11px] text-[var(--muted-foreground)] shrink-0">${formatKm(item.diameterKm)}</span>
           </div>
@@ -2933,7 +3245,7 @@
       const b = BODY_MAP.get(id);
       if (!b) return '';
       const active = curNearest === b.index;
-      return `<button data-milestone="${b.index}" class="px-2 py-0.5 rounded-full text-[11px] shrink-0 transition-colors ${active ? 'bg-white text-slate-950 font-semibold' : 'bg-white/10 text-white/75 hover:bg-white/20 hover:text-white'}">${b.nameKo}</button>`;
+      return `<button data-milestone="${b.index}" class="px-2 py-0.5 rounded-full text-[11px] shrink-0 transition-colors ${active ? 'bg-white text-slate-950 font-semibold' : 'bg-white/10 text-white/75 hover:bg-white/20 hover:text-white'}">${bodyName(b)}</button>`;
     }).join('');
   }
 
@@ -2959,7 +3271,7 @@
     document.getElementById('mLayoutLineup').className = `flex-1 py-1 rounded-md text-xs font-medium border ${state.layout === 'lineup' ? activeBtn + ' border-transparent' : 'border-[var(--border)] text-[var(--muted-foreground)]'}`;
     document.getElementById('mLayoutNested').className = `flex-1 py-1 rounded-md text-xs font-medium border ${state.layout === 'nested' ? activeBtn + ' border-transparent' : 'border-[var(--border)] text-[var(--muted-foreground)]'}`;
 
-    const alignLabel = state.align === 'bottom' ? '바닥 정렬' : '중심 정렬';
+    const alignLabel = state.align === 'bottom' ? t('alignBottom') : t('alignCenter');
     document.getElementById('btnAlign').textContent = alignLabel;
     document.getElementById('mBtnAlign').textContent = alignLabel;
 
@@ -2973,17 +3285,17 @@
 
     const hudModeText = document.getElementById('hudModeText');
     hudModeText.textContent = isCompare
-      ? `1:1 실측 · ${state.layout === 'lineup' ? '나란히 비교' : '겹쳐보기 단면'}`
-      : '1:1 실측 · 우주 스케일 여행';
+      ? (state.layout === 'lineup' ? t('hudCompareLineup') : t('hudCompareNested'))
+      : t('hudLadder');
   }
 
   function updateLadderPlayBtn() {
     const btn = document.getElementById('btnLadderPlay');
     if (state.ladderPlaying) {
-      btn.textContent = '⏸ 일시정지';
+      btn.textContent = t('tourPause');
       btn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-950 hover:bg-white/90 transition-colors';
     } else {
-      btn.textContent = '▶ 자동 투어';
+      btn.textContent = t('tourPlay');
       btn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 transition-colors';
     }
   }
@@ -2992,8 +3304,11 @@
     elLadderSlider.value = state.ladderPos.toFixed(2);
     const nearestIdx = Math.round(state.ladderPos);
     const b = BODIES[Math.max(0, Math.min(BODIES.length - 1, nearestIdx))];
-    document.getElementById('ladderFocusTitle').textContent = `${b.nameKo} · ${b.nameEn} (${b.index + 1}/${BODIES.length})`;
-    document.getElementById('ladderFocusMeta').textContent = `${formatKm(b.diameterKm)} (지구 × ${formatKoreanCount(b.diameterKm / 12742)})`;
+    document.getElementById('ladderFocusTitle').textContent = `${bodyName(b)} · ${bodySubName(b)} (${b.index + 1}/${BODIES.length})`;
+    const eRatio = formatCount(b.diameterKm / 12742);
+    document.getElementById('ladderFocusMeta').textContent = state.lang === 'en'
+      ? `${formatKm(b.diameterKm)} (${eRatio}× Earth)`
+      : `${formatKm(b.diameterKm)} (지구 × ${eRatio})`;
     renderLadderMilestones();
     if (state.focusedId !== b.id) {
       state.focusedId = b.id;
@@ -3042,7 +3357,7 @@
     frameAll(false);
   }
 
-  elRefSelect.innerHTML = BODIES.map(b => `<option value="${b.id}">${b.nameKo} (${formatKm(b.diameterKm)})</option>`).join('');
+  populateRefSelect();
 
   // =========================================================================
   // 11. EVENT LISTENERS
@@ -3227,16 +3542,17 @@
     startLadderTransition(parseFloat(btn.dataset.milestone));
   });
 
+  document.getElementById('langEn').addEventListener('click', () => applyLanguage('en'));
+  document.getElementById('langKo').addEventListener('click', () => applyLanguage('ko'));
+
   window.addEventListener('themechange', () => updateToolbarUI());
 
   // =========================================================================
   // 12. BOOTSTRAP
   // =========================================================================
   applyPanelVisibility();
-  renderPresets();
-  renderCategoryTabs();
-  renderLadderMilestones();
   applyPreset('solar-planets');
+  applyLanguage(state.lang);
   frameAll(true);
 
   let initialFramesRemaining = 2;
