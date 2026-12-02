@@ -234,6 +234,17 @@
           <span id="tinyHintText" class="truncate"></span>
           <button id="btnZoomTiny" class="px-2 py-0.5 rounded-full bg-white text-slate-950 hover:bg-white/90 font-semibold transition-colors shrink-0">줌인</button>
         </div>
+
+        <!-- Cinematic Scale-Reveal Transition Telemetry -->
+        <div id="camTransitionBanner" class="pointer-events-none opacity-0 -translate-y-1 transition-all duration-300 hud-glass px-3.5 py-1.5 rounded-full text-white text-xs flex items-center gap-2 shadow-xl">
+          <span id="ctFromDot" class="w-2 h-2 rounded-full shrink-0"></span>
+          <span id="ctFromName" class="font-medium text-white/80"></span>
+          <span class="text-white/45">→</span>
+          <span id="ctToDot" class="w-2 h-2 rounded-full shrink-0"></span>
+          <span id="ctToName" class="font-semibold"></span>
+          <span class="text-white/25">|</span>
+          <span id="ctRatioText" class="font-mono tabular-nums text-amber-300 font-semibold"></span>
+        </div>
       </div>
 
       <!-- Left Floating Drawer: Presets & Catalog -->
@@ -351,14 +362,18 @@
       <!-- Bottom Floating Controls (Compare Mode) -->
       <div id="compareFooter" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 pointer-events-none max-w-[calc(100vw-24px)]">
         <div class="pointer-events-auto flex items-center gap-1.5 max-w-full">
-          <button id="btnFocusPrev" title="이전 천체 포커스 (←)"
-            class="hud-glass shrink-0 w-8 h-8 rounded-full hover:bg-white/15 text-white flex items-center justify-center text-xs transition-colors">◀</button>
-          <div id="activeChips" class="hud-glass max-w-[min(640px,74vw)] flex items-center gap-1.5 overflow-x-auto custom-scroll px-2 py-1.5 rounded-full shadow-xl"></div>
-          <button id="btnFocusNext" title="다음 천체 포커스 (→)"
-            class="hud-glass shrink-0 w-8 h-8 rounded-full hover:bg-white/15 text-white flex items-center justify-center text-xs transition-colors">▶</button>
+          <button id="btnFocusPrev" title="이전 천체로 카메라 이동 (←)"
+            class="hud-glass shrink-0 h-8 px-2.5 sm:px-3 rounded-full hover:bg-white/15 text-white flex items-center justify-center gap-1 text-xs font-medium transition-colors shadow-lg">
+            <span>◀</span><span class="hidden sm:inline">이전</span>
+          </button>
+          <div id="activeChips" class="hud-glass max-w-[min(560px,64vw)] flex items-center gap-1.5 overflow-x-auto custom-scroll px-2 py-1.5 rounded-full shadow-xl"></div>
+          <button id="btnFocusNext" title="다음 천체로 카메라 이동 (→)"
+            class="hud-glass shrink-0 h-8 px-2.5 sm:px-3 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center gap-1 text-xs font-semibold transition-colors shadow-lg">
+            <span class="hidden sm:inline">다음</span><span>▶</span>
+          </button>
         </div>
         <div class="text-[11px] text-white/55 hidden sm:block">
-          드래그 회전 · 스크롤 줌 · 더블클릭 포커스/전체보기 · F 집중 보기
+          다음(→) 상대크기 카메라 연출 · 드래그 회전 · 더블클릭 전체보기 · F 집중 보기
         </div>
       </div>
 
@@ -1697,7 +1712,204 @@
     return { freeW, freeRatio: freeW / w, shiftRatio: ((leftOcc - rightOcc) * 0.5) / w };
   }
 
+  // =========================================================================
+  // 7.5 CINEMATIC RELATIVE-SCALE CAMERA CHOREOGRAPHY ENGINE
+  // =========================================================================
+  let camAnim = null;     // Compare-mode 3-beat relative-scale arc
+  let ladderAnim = null;  // Scale-ladder continuous dolly flight
+  let bannerTimer = null;
+
+  const elTransitionBanner = document.getElementById('camTransitionBanner');
+  const elCtFromDot   = document.getElementById('ctFromDot');
+  const elCtFromName  = document.getElementById('ctFromName');
+  const elCtToDot     = document.getElementById('ctToDot');
+  const elCtToName    = document.getElementById('ctToName');
+  const elCtRatioText = document.getElementById('ctRatioText');
+
+  function showTransitionBanner(fromBody, toBody, holdMs = 2600) {
+    if (!fromBody || !toBody || fromBody.id === toBody.id) return;
+    const ratio = toBody.diameterKm / fromBody.diameterKm;
+    const volRatio = ratio * ratio * ratio;
+    elCtFromDot.style.background = fromBody.uiColor;
+    elCtFromName.textContent = fromBody.nameKo;
+    elCtToDot.style.background = toBody.uiColor;
+    elCtToName.textContent = toBody.nameKo;
+    if (ratio >= 1.02) {
+      elCtRatioText.textContent = `지름 ${formatKoreanCount(ratio)}배 ↑ · 부피 ${formatKoreanCount(volRatio)}배`;
+    } else if (ratio <= 0.98) {
+      elCtRatioText.textContent = `지름 1/${formatKoreanCount(1 / ratio)} ↓`;
+    } else {
+      elCtRatioText.textContent = `비슷한 크기 (${ratio.toFixed(2)}배)`;
+    }
+    elTransitionBanner.classList.remove('opacity-0', '-translate-y-1');
+    elTransitionBanner.classList.add('opacity-100', 'translate-y-0');
+    if (bannerTimer) clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => {
+      elTransitionBanner.classList.add('opacity-0', '-translate-y-1');
+      elTransitionBanner.classList.remove('opacity-100', 'translate-y-0');
+    }, holdMs);
+  }
+
+  function cancelCameraAnims() {
+    if (camAnim || ladderAnim) {
+      camAnim = null;
+      ladderAnim = null;
+      cam.gYaw = cam.yaw;
+      cam.gPitch = cam.pitch;
+      cam.gLogDist = cam.logDist;
+      cam.gTargetX = cam.targetX;
+      cam.gTargetY = cam.targetY;
+      cam.gTargetZ = cam.targetZ;
+    }
+  }
+
+  function easeInOutSine(t) {
+    return 0.5 - 0.5 * Math.cos(Math.PI * t);
+  }
+
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  // 3-Beat Relative-Scale Reveal Camera-Working (Compare Mode):
+  // Beat 1: Pull back into a wide Two-Shot framing BOTH previous & next bodies side-by-side
+  // Beat 2: Subtle slow-motion hang + crane/orbital sweep at the Two-Shot apex to showcase scale contrast
+  // Beat 3: Smooth hero glide into the destination body (preserving neighbor scale cue when ratios allow)
+  function startCompareTransition(fromId, toId) {
+    computeSceneNodes();
+    const toNode = sceneNodes.find(n => n.body.id === toId);
+    if (!toNode) return;
+    const fromNode = sceneNodes.find(n => n.body.id === fromId);
+
+    const extB = toNode.body.ringOuter ? toNode.r * toNode.body.ringOuter : toNode.r;
+    const { freeRatio } = getEffectiveAspectFactor();
+    const freeAspect = Math.max(0.55, (canvas.clientWidth * freeRatio) / Math.max(1, canvas.clientHeight));
+
+    // If no distinct previous node, simply glide heroically to destination
+    if (!fromNode || fromNode.body.id === toNode.body.id) {
+      cancelCameraAnims();
+      cam.gTargetX = toNode.x;
+      cam.gTargetY = toNode.y;
+      cam.gTargetZ = toNode.z;
+      cam.gLogDist = Math.log(Math.max(1e-5, extB * (3.7 / Math.max(0.62, Math.sqrt(freeRatio)))));
+      return;
+    }
+
+    const extA = fromNode.body.ringOuter ? fromNode.r * fromNode.body.ringOuter : fromNode.r;
+    const ratio = toNode.body.diameterKm / fromNode.body.diameterKm;
+    const goingBigger = ratio >= 1.0;
+    const scaleJump = Math.max(ratio, 1 / ratio);
+
+    // Hero destination pose (subtle offset toward smaller neighbor when ratio < 14 so scale contrast stays visible!)
+    let endTargetX = toNode.x;
+    if (state.layout === 'lineup' && scaleJump < 14) {
+      const dirToA = Math.sign(fromNode.x - toNode.x);
+      endTargetX = toNode.x + dirToA * extB * 0.16;
+    }
+    const endTargetY = toNode.y;
+    const endTargetZ = toNode.z;
+    const endDist = Math.max(1e-5, extB * (3.75 / Math.max(0.62, Math.sqrt(freeRatio))));
+    const endLogDist = Math.log(endDist);
+    const endYaw = state.layout === 'nested'
+      ? (cam.yaw + (goingBigger ? 0.62 : -0.62))
+      : (goingBigger ? 0.28 : -0.18);
+    const endPitch = state.layout === 'nested'
+      ? 0.25
+      : (goingBigger ? 0.14 : 0.23);
+
+    // Midpoint Two-Shot Pose that frames BOTH previous body (A) and new body (B) together!
+    let midTargetX, midTargetY, midLogDist, yawArc, pitchArc;
+    if (state.layout === 'nested') {
+      midTargetX = 0;
+      midTargetY = (fromNode.y + toNode.y) * 0.5;
+      midLogDist = Math.max(cam.logDist, endLogDist) + 0.48;
+      yawArc = goingBigger ? 0.22 : -0.22;
+      pitchArc = 0.14;
+    } else {
+      const minX = Math.min(fromNode.x - extA, toNode.x - extB);
+      const maxX = Math.max(fromNode.x + extA, toNode.x + extB);
+      const minY = Math.min(fromNode.y - fromNode.r, toNode.y - toNode.r);
+      const maxY = Math.max(fromNode.y + fromNode.r, toNode.y + toNode.r);
+      const spanX = Math.max(0.001, maxX - minX);
+      const spanY = Math.max(0.001, maxY - minY);
+      const twoShotDist = Math.max(
+        (spanY * 0.5) / TAN_HALF_FOV,
+        (spanX * 0.5) / (TAN_HALF_FOV * freeAspect)
+      ) * 1.38;
+
+      midTargetX = (minX + maxX) * 0.5;
+      midTargetY = (minY + maxY) * 0.5;
+      midLogDist = Math.max(Math.max(cam.logDist, endLogDist) + 0.34, Math.log(Math.max(1e-5, twoShotDist)));
+      yawArc = goingBigger ? 0.26 : -0.24;
+      pitchArc = 0.15;
+    }
+
+    // Duration scales naturally with perceived scale jump (1.65s ~ 2.35s)
+    const duration = Math.min(2.35, 1.65 + Math.min(0.7, Math.log10(Math.max(1.2, scaleJump)) * 0.24));
+
+    ladderAnim = null;
+    camAnim = {
+      elapsed: 0,
+      duration,
+      startX: cam.targetX, startY: cam.targetY, startZ: cam.targetZ,
+      startLogDist: cam.logDist, startYaw: cam.yaw, startPitch: cam.pitch,
+      midX: midTargetX, midY: midTargetY, midLogDist,
+      endX: endTargetX, endY: endTargetY, endZ: endTargetZ,
+      endLogDist, endYaw, endPitch,
+      yawArc, pitchArc
+    };
+
+    showTransitionBanner(fromNode.body, toNode.body, Math.round(duration * 1000) + 1200);
+  }
+
+  // Smooth Choreographed Dolly-Flight for Scale Ladder Mode (Previous / Next / Milestone jump)
+  function startLadderTransition(targetIndex) {
+    const clampedTarget = Math.max(0, Math.min(BODIES.length - 1, targetIndex));
+    const fromPos = state.ladderPos;
+    if (Math.abs(clampedTarget - fromPos) < 0.001) return;
+
+    state.ladderPlaying = false;
+    updateLadderPlayBtn();
+
+    const fromIdx = Math.max(0, Math.min(BODIES.length - 1, Math.round(fromPos)));
+    const toIdx = Math.round(clampedTarget);
+    const fromBody = BODIES[fromIdx];
+    const toBody = BODIES[toIdx];
+    const goingBigger = clampedTarget > fromPos;
+    const steps = Math.abs(clampedTarget - fromPos);
+    const { freeRatio } = getEffectiveAspectFactor();
+    const baseLogDist = Math.log(9.8 / Math.max(0.58, Math.sqrt(freeRatio)));
+
+    // Duration adapts smoothly: 1.45s for 1 step, up to 2.55s for cross-universe milestone jumps
+    const duration = Math.min(2.55, 1.45 + Math.sqrt(Math.max(0, steps - 1)) * 0.32);
+
+    camAnim = null;
+    ladderAnim = {
+      elapsed: 0,
+      duration,
+      fromPos,
+      toPos: clampedTarget,
+      goingBigger,
+      startX: cam.targetX, startY: cam.targetY, startZ: cam.targetZ,
+      startLogDist: cam.logDist, startYaw: cam.yaw, startPitch: cam.pitch,
+      endX: 0, endY: 2.05, endZ: 0,
+      endLogDist: baseLogDist,
+      endYaw: goingBigger ? 0.24 : -0.18,
+      endPitch: goingBigger ? 0.14 : 0.22,
+      pullbackBoost: Math.min(0.68, 0.38 + Math.min(0.30, (steps - 1) * 0.05)),
+      yawSweep: goingBigger ? 0.30 : -0.28,
+      pitchDip: goingBigger ? -0.06 : 0.09
+    };
+
+    showTransitionBanner(fromBody, toBody, Math.round(duration * 1000) + 1200);
+  }
+
   function frameAll(instant = false) {
+    cancelCameraAnims();
     computeSceneNodes();
     if (sceneNodes.length === 0) return;
 
@@ -1708,9 +1920,11 @@
       cam.gTargetY = 2.05;
       cam.gTargetZ = 0;
       cam.gLogDist = Math.log(9.8 / Math.max(0.58, Math.sqrt(freeRatio)));
+      cam.gYaw = 0.20;
+      cam.gPitch = 0.16;
       if (instant) {
         cam.targetX = cam.gTargetX; cam.targetY = cam.gTargetY; cam.targetZ = cam.gTargetZ;
-        cam.logDist = cam.gLogDist;
+        cam.logDist = cam.gLogDist; cam.yaw = cam.gYaw; cam.pitch = cam.gPitch;
       }
       return;
     }
@@ -1743,7 +1957,12 @@
     }
   }
 
-  function focusNodeById(id) {
+  function focusNodeById(id, prevId = null) {
+    if (prevId && prevId !== id) {
+      startCompareTransition(prevId, id);
+      return;
+    }
+    cancelCameraAnims();
     const node = sceneNodes.find(n => n.body.id === id);
     if (!node) return;
     const ext = node.body.ringOuter ? node.r * node.body.ringOuter : node.r;
@@ -1795,22 +2014,70 @@
     state.time += dt;
 
     if (state.mode === 'ladder' && state.ladderPlaying) {
-      state.ladderPos += dt * 0.42 * TOUR_SPEEDS[state.tourSpeedIdx];
+      ladderAnim = null;
+      state.ladderPos += dt * 0.40 * TOUR_SPEEDS[state.tourSpeedIdx];
       if (state.ladderPos >= BODIES.length - 1) {
         state.ladderPos = BODIES.length - 1;
         state.ladderPlaying = false;
         updateLadderPlayBtn();
       }
+      // Subtle documentary breathing camera sway during Auto Tour
+      cam.gYaw = 0.18 + Math.sin(state.time * 0.35) * 0.18;
+      cam.gPitch = 0.15 + Math.cos(state.time * 0.28) * 0.04;
       syncLadderFromPos(false);
     }
 
-    const damp = 1 - Math.exp(-dt * 8.5);
-    cam.yaw += (cam.gYaw - cam.yaw) * damp;
-    cam.pitch += (cam.gPitch - cam.pitch) * damp;
-    cam.logDist += (cam.gLogDist - cam.logDist) * damp;
-    cam.targetX += (cam.gTargetX - cam.targetX) * damp;
-    cam.targetY += (cam.gTargetY - cam.targetY) * damp;
-    cam.targetZ += (cam.gTargetZ - cam.targetZ) * damp;
+    if (camAnim) {
+      camAnim.elapsed += dt;
+      const t = Math.min(1, camAnim.elapsed / camAnim.duration);
+      // C1-smooth curve with gentle micro slow-motion hover right at the Two-Shot reveal apex (t = 0.5)
+      const s = easeInOutSine(t);
+      const u = s + 0.055 * Math.sin(2 * Math.PI * s);
+      const wPeak = Math.pow(Math.sin(Math.PI * u), 1.30);
+
+      const baseLogD = lerp(camAnim.startLogDist, camAnim.endLogDist, u);
+      const boostLogD = Math.max(0.30, camAnim.midLogDist - (camAnim.startLogDist + camAnim.endLogDist) * 0.5);
+
+      cam.targetX = lerp(camAnim.startX, camAnim.endX, u) + wPeak * (camAnim.midX - (camAnim.startX + camAnim.endX) * 0.5) * 0.85;
+      cam.targetY = lerp(camAnim.startY, camAnim.endY, u) + wPeak * (camAnim.midY - (camAnim.startY + camAnim.endY) * 0.5) * 0.85;
+      cam.targetZ = lerp(camAnim.startZ, camAnim.endZ, u);
+      cam.logDist = baseLogD + wPeak * boostLogD;
+      cam.yaw     = lerp(camAnim.startYaw, camAnim.endYaw, u) + wPeak * camAnim.yawArc;
+      cam.pitch   = Math.max(-1.35, Math.min(1.35, lerp(camAnim.startPitch, camAnim.endPitch, u) + wPeak * camAnim.pitchArc));
+
+      cam.gTargetX = cam.targetX; cam.gTargetY = cam.targetY; cam.gTargetZ = cam.targetZ;
+      cam.gLogDist = cam.logDist; cam.gYaw = cam.yaw; cam.gPitch = cam.pitch;
+
+      if (t >= 1) camAnim = null;
+    } else if (ladderAnim) {
+      ladderAnim.elapsed += dt;
+      const t = Math.min(1, ladderAnim.elapsed / ladderAnim.duration);
+      const u = easeInOutCubic(t);
+      const wPeak = Math.pow(Math.sin(Math.PI * u), 1.25);
+
+      state.ladderPos = lerp(ladderAnim.fromPos, ladderAnim.toPos, u);
+      syncLadderFromPos(false);
+
+      cam.targetX = lerp(ladderAnim.startX, ladderAnim.endX, u);
+      cam.targetY = lerp(ladderAnim.startY, ladderAnim.endY, u);
+      cam.targetZ = lerp(ladderAnim.startZ, ladderAnim.endZ, u);
+      cam.logDist = lerp(ladderAnim.startLogDist, ladderAnim.endLogDist, u) + wPeak * ladderAnim.pullbackBoost;
+      cam.yaw     = lerp(ladderAnim.startYaw, ladderAnim.endYaw, u) + wPeak * ladderAnim.yawSweep;
+      cam.pitch   = Math.max(-1.35, Math.min(1.35, lerp(ladderAnim.startPitch, ladderAnim.endPitch, u) + wPeak * ladderAnim.pitchDip));
+
+      cam.gTargetX = cam.targetX; cam.gTargetY = cam.targetY; cam.gTargetZ = cam.targetZ;
+      cam.gLogDist = cam.logDist; cam.gYaw = cam.yaw; cam.gPitch = cam.pitch;
+
+      if (t >= 1) ladderAnim = null;
+    } else {
+      const damp = 1 - Math.exp(-dt * 8.5);
+      cam.yaw += (cam.gYaw - cam.yaw) * damp;
+      cam.pitch += (cam.gPitch - cam.pitch) * damp;
+      cam.logDist += (cam.gLogDist - cam.logDist) * damp;
+      cam.targetX += (cam.gTargetX - cam.targetX) * damp;
+      cam.targetY += (cam.gTargetY - cam.targetY) * damp;
+      cam.targetZ += (cam.gTargetZ - cam.targetZ) * damp;
+    }
 
     computeSceneNodes();
     const { w, h, dpr } = resizeCanvas();
@@ -2259,6 +2526,7 @@
   canvas.addEventListener('pointermove', (e) => {
     if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (activePointers.size === 2) {
+      cancelCameraAnims();
       const pts = Array.from(activePointers.values());
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       if (lastPinchDist > 0 && dist > 0) {
@@ -2271,7 +2539,10 @@
     if (isDragging) {
       const dx = e.clientX - lastPointerX;
       const dy = e.clientY - lastPointerY;
-      if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved = true;
+      if (Math.abs(dx) + Math.abs(dy) > 3) {
+        dragMoved = true;
+        cancelCameraAnims();
+      }
       if (e.shiftKey || e.buttons === 2) {
         // Shift+Drag or Right-Drag: smooth camera pan
         const basis = getCameraBasis();
@@ -2316,6 +2587,7 @@
 
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
+    cancelCameraAnims();
     const factor = Math.sign(e.deltaY) * Math.min(0.28, Math.abs(e.deltaY) * 0.0014);
     cam.gLogDist = Math.max(Math.log(1e-4), Math.min(Math.log(160), cam.gLogDist + factor));
   }, { passive: false });
@@ -2678,27 +2950,24 @@
   }
 
   function stepLadder(delta) {
-    state.ladderPlaying = false;
-    updateLadderPlayBtn();
-    state.ladderPos = Math.max(0, Math.min(BODIES.length - 1, Math.round(state.ladderPos) + delta));
-    syncLadderFromPos(true);
+    const baseIdx = ladderAnim ? Math.round(ladderAnim.toPos) : Math.round(state.ladderPos);
+    const nextIdx = Math.max(0, Math.min(BODIES.length - 1, baseIdx + delta));
+    startLadderTransition(nextIdx);
   }
 
   function selectAndFocus(id) {
     const b = BODY_MAP.get(id);
     if (!b) return;
     if (state.mode === 'ladder') {
-      state.ladderPlaying = false;
-      updateLadderPlayBtn();
-      state.ladderPos = b.index;
-      syncLadderFromPos(true);
+      startLadderTransition(b.index);
       return;
     }
+    const prevId = state.focusedId;
     state.focusedId = id;
     renderCatalog();
     renderActiveChips();
     renderInspector();
-    focusNodeById(id);
+    focusNodeById(id, prevId);
   }
 
   function applyPreset(presetId) {
@@ -2880,6 +3149,7 @@
   });
 
   elLadderSlider.addEventListener('input', (e) => {
+    cancelCameraAnims();
     state.ladderPlaying = false;
     updateLadderPlayBtn();
     state.ladderPos = parseFloat(e.target.value);
@@ -2888,6 +3158,7 @@
   document.getElementById('btnLadderPrev').addEventListener('click', () => stepLadder(-1));
   document.getElementById('btnLadderNext').addEventListener('click', () => stepLadder(1));
   document.getElementById('btnLadderPlay').addEventListener('click', () => {
+    cancelCameraAnims();
     if (state.ladderPos >= BODIES.length - 1.05) state.ladderPos = 0;
     state.ladderPlaying = !state.ladderPlaying;
     updateLadderPlayBtn();
@@ -2899,10 +3170,7 @@
   elLadderMilestones.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-milestone]');
     if (!btn) return;
-    state.ladderPlaying = false;
-    updateLadderPlayBtn();
-    state.ladderPos = parseFloat(btn.dataset.milestone);
-    syncLadderFromPos(true);
+    startLadderTransition(parseFloat(btn.dataset.milestone));
   });
 
   window.addEventListener('themechange', () => updateToolbarUI());
