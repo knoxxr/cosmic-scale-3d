@@ -55,103 +55,146 @@
       transform: translate(-50%, -100%);
       pointer-events: auto;
       user-select: none;
-      transition: opacity 0.15s ease, transform 0.15s ease;
       will-change: left, top;
     }
-    .label-3d:hover {
-      z-index: 30 !important;
+    .label-3d:hover { z-index: 35 !important; }
+    .floating-drawer {
+      background: color-mix(in srgb, var(--card) 86%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     }
-    .reticle-3d {
+    .drawer-left-closed {
+      transform: translateX(calc(-100% - 16px));
+      opacity: 0;
+      pointer-events: none;
+    }
+    .drawer-right-closed {
+      transform: translateX(calc(100% + 16px));
+      opacity: 0;
+      pointer-events: none;
+    }
+    .mini-orb {
+      position: relative;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.55), inset 2px 2px 4px rgba(255, 255, 255, 0.28);
+    }
+    .mini-orb-star {
+      box-shadow: inset -1px -1px 4px rgba(255, 255, 255, 0.35), 0 0 8px currentColor;
+    }
+    .mini-orb-ring::after {
+      content: '';
       position: absolute;
-      transform: translate(-50%, -50%);
-      pointer-events: auto;
-      cursor: pointer;
+      left: -4px;
+      right: -4px;
+      top: 50%;
+      height: 5px;
+      margin-top: -2.5px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(232, 212, 168, 0.8);
+      transform: rotate(-20deg);
+      pointer-events: none;
     }
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
       height: 5px;
       border-radius: 999px;
-      background: color-mix(in srgb, var(--muted-foreground) 28%, transparent);
+      background: rgba(255, 255, 255, 0.22);
       outline: none;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 14px;
-      height: 14px;
+      width: 15px;
+      height: 15px;
       border-radius: 999px;
-      background: var(--primary);
+      background: #ffffff;
       cursor: pointer;
-      border: 2px solid var(--background);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      border: 2px solid #0d1017;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+      transition: transform 0.12s ease;
     }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.18); }
     input[type="range"]::-moz-range-thumb {
-      width: 14px;
-      height: 14px;
+      width: 15px;
+      height: 15px;
       border-radius: 999px;
-      background: var(--primary);
+      background: #ffffff;
       cursor: pointer;
-      border: 2px solid var(--background);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      border: 2px solid #0d1017;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+    }
+    .hud-glass {
+      background: rgba(10, 14, 24, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
     }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] text-sm select-none">
-  <div id="app" class="flex flex-col w-full h-full overflow-hidden">
+  <div id="app" class="relative flex flex-col w-full h-full overflow-hidden">
 
     <!-- Top Header -->
     <header class="shrink-0 h-12 px-3 flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--card)] z-30">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <button id="btnToggleLeft" title="천체 목록 열기/닫기"
-          class="p-1.5 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="btnToggleLeft" title="천체 목록 패널 (1)"
+          class="p-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
           </svg>
         </button>
         <div class="flex items-center gap-2 min-w-0">
-          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold shrink-0">3D</span>
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-[11px] font-bold shrink-0 tracking-tighter">3D</span>
           <div class="truncate">
             <h1 class="text-sm font-semibold tracking-tight leading-tight truncate">우주 천체 3D 크기 비교</h1>
-            <p class="text-[11px] text-[var(--muted-foreground)] leading-none hidden sm:block">Cosmic Scale 3D · 1:1 실측 비교</p>
+            <p class="text-[11px] text-[var(--muted-foreground)] leading-none hidden sm:block">Cosmic Scale 3D · 1:1 실측 비율</p>
           </div>
         </div>
       </div>
 
       <!-- Mode Switcher -->
       <div class="flex items-center rounded-lg p-0.5 bg-[var(--background)] border border-[var(--border)] shrink-0">
-        <button id="modeCompare" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors">비교 스테이지</button>
-        <button id="modeLadder" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors">스케일 여행</button>
+        <button id="modeCompare" class="px-3 py-1 rounded-md text-xs font-medium transition-colors">비교 스테이지</button>
+        <button id="modeLadder" class="px-3 py-1 rounded-md text-xs font-medium transition-colors">스케일 여행</button>
       </div>
 
       <!-- Right Toolbar Controls -->
       <div class="flex items-center gap-1.5 shrink-0">
         <div id="compareTools" class="hidden md:flex items-center gap-1">
-          <div class="flex items-center rounded-md p-0.5 bg-[var(--background)] border border-[var(--border)]">
-            <button id="layoutLineup" class="px-2 py-1 rounded text-xs font-medium transition-colors" title="나란히 배치">나란히</button>
-            <button id="layoutNested" class="px-2 py-1 rounded text-xs font-medium transition-colors" title="겹쳐서 부피 비교">겹쳐보기</button>
+          <div class="flex items-center rounded-lg p-0.5 bg-[var(--background)] border border-[var(--border)]">
+            <button id="layoutLineup" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors" title="나란히 1:1 배치">나란히</button>
+            <button id="layoutNested" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors" title="겹쳐서 부피 단면 비교">겹쳐보기</button>
           </div>
-          <button id="btnAlign" class="px-2 py-1.5 rounded-md text-xs border border-[var(--border)] hover:bg-[var(--secondary)] transition-colors" title="정렬 기준 전환">
+          <button id="btnAlign" class="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] transition-colors" title="정렬 기준 전환">
             바닥 정렬
           </button>
         </div>
 
-        <button id="btnLabels" class="hidden sm:inline-flex px-2 py-1.5 rounded-md text-xs border border-[var(--border)] transition-colors" title="3D 라벨 표시">
-          라벨
+        <button id="btnLabels" class="hidden sm:inline-flex px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] transition-colors" title="라벨 표시 전환 (L)">라벨</button>
+        <button id="btnGrid" class="hidden sm:inline-flex px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] transition-colors" title="눈금 격자 표시 전환 (G)">격자</button>
+        <button id="btnSpin" class="hidden lg:inline-flex px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] transition-colors" title="자전 애니메이션">자전</button>
+
+        <button id="btnTheater" title="전체화면 집중 보기 (F)"
+          class="hidden sm:inline-flex p-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>
+          </svg>
         </button>
-        <button id="btnGrid" class="hidden sm:inline-flex px-2 py-1.5 rounded-md text-xs border border-[var(--border)] transition-colors" title="3D 눈금 격자 표시">
-          격자
-        </button>
-        <button id="btnSpin" class="hidden lg:inline-flex px-2 py-1.5 rounded-md text-xs border border-[var(--border)] transition-colors" title="자전 애니메이션">
-          자전
-        </button>
-        <button id="btnResetCam" class="p-1.5 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] transition-colors" title="카메라 초기화 (R)">
+
+        <button id="btnHelp" title="조작 및 단축키 안내 (?)"
+          class="hidden md:inline-flex w-7 h-7 items-center justify-center rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-xs font-semibold transition-colors">?</button>
+
+        <button id="btnResetCam" class="p-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] transition-colors" title="카메라 전체 보기 (R)">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
         </button>
-        <button id="btnToggleRight" title="천체 상세 정보 열기/닫기"
-          class="p-1.5 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors">
+
+        <button id="btnToggleRight" title="천체 상세 정보 패널 (2)"
+          class="p-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
@@ -159,37 +202,75 @@
       </div>
     </header>
 
-    <!-- Main Workspace -->
-    <div class="relative flex-1 flex min-h-0 overflow-hidden">
+    <!-- Full-Bleed 3D Stage + Floating Glass Sidebars -->
+    <div id="stageRoot" class="relative flex-1 min-h-0 overflow-hidden bg-black">
 
-      <!-- Left Sidebar: Presets & Celestial Catalog -->
+      <!-- Full-bleed WebGL Canvas -->
+      <canvas id="glCanvas" class="absolute inset-0 w-full h-full"></canvas>
+
+      <!-- SVG Leader Lines Layer -->
+      <svg id="leadersSvg" class="pointer-events-none absolute inset-0 w-full h-full z-10"></svg>
+
+      <!-- 3D Projected Labels Layer -->
+      <div id="labelsLayer" class="pointer-events-none absolute inset-0 overflow-hidden z-10"></div>
+
+      <!-- Top Center Floating Status Pill -->
+      <div id="topHudBar" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 max-w-[92%]">
+        <div class="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5">
+          <div class="hud-glass px-3 py-1 rounded-full text-xs text-white/90 flex items-center gap-2 shadow-lg">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="hudModeText">1:1 실측 비율 · 나란히 비교</span>
+            <span id="hudScaleSep" class="text-white/25">|</span>
+            <span id="hudScaleGridBadge" class="font-mono tabular-nums text-white/75">격자 1칸 = 100,000 km</span>
+          </div>
+          <div class="hidden sm:flex items-center gap-1">
+            <button id="btnZoomIn" title="확대 (+)" class="hud-glass w-7 h-7 rounded-full hover:bg-white/15 text-white flex items-center justify-center text-sm font-mono transition-colors">+</button>
+            <button id="btnZoomOut" title="축소 (-)" class="hud-glass w-7 h-7 rounded-full hover:bg-white/15 text-white flex items-center justify-center text-sm font-mono transition-colors">−</button>
+          </div>
+        </div>
+
+        <!-- Tiny Object Zoom Hint Banner -->
+        <div id="tinyHint" class="hidden pointer-events-auto hud-glass px-3 py-1 rounded-full text-white/90 text-xs flex items-center gap-2 shadow-lg">
+          <span id="tinyHintText" class="truncate"></span>
+          <button id="btnZoomTiny" class="px-2 py-0.5 rounded-full bg-white text-slate-950 hover:bg-white/90 font-semibold transition-colors shrink-0">줌인</button>
+        </div>
+      </div>
+
+      <!-- Left Floating Drawer: Presets & Catalog -->
       <aside id="leftPanel"
-        class="w-72 shrink-0 h-full bg-[var(--card)] border-r border-[var(--border)] flex flex-col z-20 transition-all duration-200 max-md:absolute max-md:left-0 max-md:top-0 max-md:bottom-0 max-md:shadow-2xl">
+        class="floating-drawer absolute left-3 top-3 bottom-3 w-72 max-w-[calc(100vw-24px)] rounded-2xl border border-[var(--border)] shadow-2xl flex flex-col z-20 overflow-hidden">
 
         <!-- Presets Section -->
         <div class="p-3 border-b border-[var(--border)] shrink-0">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">추천 비교 프리셋</span>
-            <span id="stageCountBadge" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">4개 배치</span>
+            <span class="text-[11px] font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">추천 비교 프리셋</span>
+            <span id="stageCountBadge" class="text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">8개 배치</span>
           </div>
           <div id="presetGrid" class="grid grid-cols-2 gap-1.5"></div>
         </div>
 
         <!-- Mobile Compare Layout Controls -->
         <div id="mobileCompareTools" class="md:hidden px-3 py-2 border-b border-[var(--border)] flex items-center gap-1.5 shrink-0">
-          <button id="mLayoutLineup" class="flex-1 py-1 rounded text-xs font-medium border border-[var(--border)]">나란히</button>
-          <button id="mLayoutNested" class="flex-1 py-1 rounded text-xs font-medium border border-[var(--border)]">겹쳐보기</button>
-          <button id="mBtnAlign" class="flex-1 py-1 rounded text-xs font-medium border border-[var(--border)]">바닥 정렬</button>
+          <button id="mLayoutLineup" class="flex-1 py-1 rounded-md text-xs font-medium border border-[var(--border)]">나란히</button>
+          <button id="mLayoutNested" class="flex-1 py-1 rounded-md text-xs font-medium border border-[var(--border)]">겹쳐보기</button>
+          <button id="mBtnAlign" class="flex-1 py-1 rounded-md text-xs font-medium border border-[var(--border)]">바닥 정렬</button>
         </div>
 
         <!-- Search & Category Filter -->
         <div class="p-3 pb-2 border-b border-[var(--border)] space-y-2 shrink-0">
-          <div class="relative">
-            <svg class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
-            </svg>
-            <input id="searchInput" type="text" placeholder="천체 검색 (예: 지구, 태양, 베텔게우스)"
-              class="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+          <div class="relative flex items-center gap-1.5">
+            <div class="relative flex-1">
+              <svg class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+              </svg>
+              <input id="searchInput" type="text" placeholder="천체 검색 (지구, 태양, 베텔게우스...)"
+                class="w-full pl-8 pr-6 py-1.5 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+              <button id="btnClearSearch" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-xs">×</button>
+            </div>
+            <button id="btnAddEarthQuick" title="현재 스테이지에 지구 즉시 추가"
+              class="hidden shrink-0 px-2 py-1.5 rounded-lg text-[11px] font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition-colors whitespace-nowrap">
+              + 지구
+            </button>
           </div>
           <div id="categoryTabs" class="flex items-center gap-1 overflow-x-auto custom-scroll pb-1"></div>
         </div>
@@ -198,92 +279,23 @@
         <div id="catalogList" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-1"></div>
       </aside>
 
-      <!-- Center 3D WebGL Viewport -->
-      <main id="viewportWrap" class="relative flex-1 min-w-0 h-full overflow-hidden bg-black">
-        <canvas id="glCanvas"></canvas>
-
-        <!-- 3D Projected Labels Layer -->
-        <div id="labelsLayer" class="pointer-events-none absolute inset-0 overflow-hidden z-10"></div>
-
-        <!-- Top-Left Viewport HUD -->
-        <div class="pointer-events-none absolute top-3 left-3 right-3 flex items-start justify-between gap-2 z-10">
-          <div class="pointer-events-auto flex flex-wrap items-center gap-1.5">
-            <div class="px-2.5 py-1 rounded-md text-xs backdrop-blur-md border border-white/15 bg-black/55 text-white/90 flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span id="hudModeText">1:1 실측 비율 · 나란히 비교</span>
-            </div>
-            <div id="hudScaleGridBadge" class="px-2.5 py-1 rounded-md text-xs font-mono tabular-nums backdrop-blur-md border border-white/15 bg-black/55 text-white/80">
-              격자 1칸 = 100,000 km
-            </div>
-          </div>
-          <div class="hidden sm:flex items-center gap-1.5 pointer-events-auto">
-            <button id="btnZoomIn" title="확대 (+)" class="w-7 h-7 rounded-md backdrop-blur-md border border-white/15 bg-black/55 hover:bg-black/75 text-white flex items-center justify-center text-sm font-mono">+</button>
-            <button id="btnZoomOut" title="축소 (-)" class="w-7 h-7 rounded-md backdrop-blur-md border border-white/15 bg-black/55 hover:bg-black/75 text-white flex items-center justify-center text-sm font-mono">−</button>
-          </div>
-        </div>
-
-        <!-- Tiny Object Zoom Hint Banner -->
-        <div id="tinyHint" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-10 px-3 py-1.5 rounded-full backdrop-blur-md border border-white/20 bg-black/65 text-white/90 text-xs flex items-center gap-2 whitespace-nowrap">
-          <span id="tinyHintText"></span>
-          <button id="btnZoomTiny" class="px-2 py-0.5 rounded bg-white/20 hover:bg-white/30 text-white font-medium transition-colors">줌인</button>
-        </div>
-
-        <!-- Bottom Floating Controls (Compare Mode) -->
-        <div id="compareFooter" class="absolute bottom-3 left-3 right-3 z-10 flex flex-col items-center gap-2 pointer-events-none">
-          <div id="activeChips" class="pointer-events-auto max-w-full flex items-center gap-1.5 overflow-x-auto custom-scroll px-2 py-1.5 rounded-xl backdrop-blur-md border border-white/15 bg-black/60"></div>
-          <div class="text-[11px] text-white/55 hidden sm:block">
-            드래그: 3D 회전 · 스크롤/핀치: 확대·축소 · 천체 클릭: 포커스 · R: 시점 초기화
-          </div>
-        </div>
-
-        <!-- Bottom Floating Controls (Scale Ladder Mode) -->
-        <div id="ladderFooter" class="hidden absolute bottom-3 left-3 right-3 z-10 flex flex-col items-center gap-2 pointer-events-none">
-          <div class="pointer-events-auto w-full max-w-2xl px-4 py-3 rounded-xl backdrop-blur-md border border-white/15 bg-black/70 text-white space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
-                <button id="btnLadderPrev" class="px-2.5 py-1 rounded-md text-xs bg-white/10 hover:bg-white/20 transition-colors">◀ 이전</button>
-                <button id="btnLadderPlay" class="px-3 py-1 rounded-md text-xs font-medium bg-amber-500 hover:bg-amber-400 text-black transition-colors">▶ 자동 투어</button>
-                <button id="btnLadderNext" class="px-2.5 py-1 rounded-md text-xs bg-white/10 hover:bg-white/20 transition-colors">다음 ▶</button>
-              </div>
-              <div class="text-right min-w-0">
-                <div id="ladderFocusTitle" class="text-xs font-semibold truncate">지구 · Earth</div>
-                <div id="ladderFocusMeta" class="text-[11px] font-mono tabular-nums text-white/70">12,742 km (지구 × 1.00)</div>
-              </div>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <span class="text-[11px] font-mono text-white/60 shrink-0">939 km</span>
-              <input id="ladderSlider" type="range" min="0" max="30" step="0.01" value="11" class="flex-1" />
-              <span class="text-[11px] font-mono text-white/60 shrink-0">29.9억 km</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- WebGL Fallback -->
-        <div id="webglError" class="hidden absolute inset-0 flex items-center justify-center p-6 bg-black text-white text-center z-40">
-          <div class="max-w-md space-y-2">
-            <h2 class="text-base font-semibold">WebGL 3D 컨텍스트를 초기화할 수 없습니다</h2>
-            <p class="text-xs text-white/70">브라우저의 하드웨어 가속 또는 WebGL 설정을 확인해 주세요.</p>
-          </div>
-        </div>
-      </main>
-
-      <!-- Right Sidebar: Inspector & Ratio Comparison -->
+      <!-- Right Floating Drawer: Inspector & Ratio Comparison -->
       <aside id="rightPanel"
-        class="w-80 shrink-0 h-full bg-[var(--card)] border-l border-[var(--border)] flex flex-col z-20 transition-all duration-200 max-lg:absolute max-lg:right-0 max-lg:top-0 max-lg:bottom-0 max-lg:shadow-2xl">
-        <div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-4">
+        class="floating-drawer absolute right-3 top-3 bottom-3 w-80 max-w-[calc(100vw-24px)] rounded-2xl border border-[var(--border)] shadow-2xl flex flex-col z-20 overflow-hidden">
+        <div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3.5">
 
           <!-- Selected Body Header -->
           <div class="space-y-2">
             <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span id="inspDot" class="w-3 h-3 rounded-full shrink-0"></span>
-                  <h2 id="inspNameKo" class="text-base font-bold tracking-tight truncate">지구</h2>
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div id="inspOrb" class="mini-orb w-8 h-8"></div>
+                <div class="min-w-0">
+                  <h2 id="inspNameKo" class="text-base font-bold tracking-tight truncate leading-tight">지구</h2>
+                  <p id="inspNameEn" class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">Earth · 암석 행성</p>
                 </div>
-                <p id="inspNameEn" class="text-xs text-[var(--muted-foreground)] mt-0.5">Earth · 암석 행성</p>
               </div>
-              <button id="btnSetRef" class="shrink-0 px-2 py-1 rounded-md text-xs border border-[var(--border)] hover:bg-[var(--secondary)] transition-colors">
-                기준으로 설정
+              <button id="btnSetRef" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] hover:bg-[var(--secondary)] transition-colors">
+                기준 설정
               </button>
             </div>
             <p id="inspDesc" class="text-xs leading-relaxed text-[var(--muted-foreground)]"></p>
@@ -291,22 +303,22 @@
 
           <!-- Core Metrics Grid -->
           <div class="grid grid-cols-2 gap-2">
-            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
               <div class="text-[11px] text-[var(--muted-foreground)]">평균 지름</div>
               <div id="statDiameter" class="text-xs font-semibold font-mono tabular-nums mt-0.5">-</div>
-              <div id="statDiameterSub" class="text-[11px] font-mono tabular-nums text-[var(--muted-foreground)]">-</div>
+              <div id="statDiameterSub" class="text-[11px] font-mono tabular-nums text-[var(--muted-foreground)] truncate">-</div>
             </div>
-            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
               <div class="text-[11px] text-[var(--muted-foreground)]">빛이 지름 통과</div>
               <div id="statLight" class="text-xs font-semibold font-mono tabular-nums mt-0.5">-</div>
-              <div class="text-[11px] text-[var(--muted-foreground)]">광속 299,792 km/s</div>
+              <div id="statJet" class="text-[11px] text-[var(--muted-foreground)] truncate">여객기 일주 -</div>
             </div>
-            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
               <div class="text-[11px] text-[var(--muted-foreground)]">질량</div>
               <div id="statMass" class="text-xs font-semibold font-mono tabular-nums mt-0.5">-</div>
               <div id="statType" class="text-[11px] text-[var(--muted-foreground)] truncate">-</div>
             </div>
-            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
               <div class="text-[11px] text-[var(--muted-foreground)]">표면 온도 / 거리</div>
               <div id="statTemp" class="text-xs font-semibold font-mono tabular-nums mt-0.5">-</div>
               <div id="statDist" class="text-[11px] text-[var(--muted-foreground)] truncate">-</div>
@@ -314,11 +326,11 @@
           </div>
 
           <!-- Reference Comparison Card -->
-          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2.5">
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-semibold">기준 천체 대비 크기</span>
               <select id="refSelect"
-                class="text-xs px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)] max-w-[130px]">
+                class="text-xs px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)] max-w-[138px]">
               </select>
             </div>
             <div id="ratioSummary" class="space-y-2 text-xs"></div>
@@ -327,8 +339,8 @@
           <!-- Active Stage Scale Ranking -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">현재 배치 천체 비교</span>
-              <span id="rankUnitNote" class="text-[11px] text-[var(--muted-foreground)]">지름 비율</span>
+              <span class="text-[11px] font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">현재 배치 천체 비교</span>
+              <span class="text-[11px] text-[var(--muted-foreground)]">클릭하여 포커스</span>
             </div>
             <div id="stageRanking" class="space-y-1.5"></div>
           </div>
@@ -336,6 +348,74 @@
         </div>
       </aside>
 
+      <!-- Bottom Floating Controls (Compare Mode) -->
+      <div id="compareFooter" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 pointer-events-none max-w-[calc(100vw-24px)]">
+        <div class="pointer-events-auto flex items-center gap-1.5 max-w-full">
+          <button id="btnFocusPrev" title="이전 천체 포커스 (←)"
+            class="hud-glass shrink-0 w-8 h-8 rounded-full hover:bg-white/15 text-white flex items-center justify-center text-xs transition-colors">◀</button>
+          <div id="activeChips" class="hud-glass max-w-[min(640px,74vw)] flex items-center gap-1.5 overflow-x-auto custom-scroll px-2 py-1.5 rounded-full shadow-xl"></div>
+          <button id="btnFocusNext" title="다음 천체 포커스 (→)"
+            class="hud-glass shrink-0 w-8 h-8 rounded-full hover:bg-white/15 text-white flex items-center justify-center text-xs transition-colors">▶</button>
+        </div>
+        <div class="text-[11px] text-white/55 hidden sm:block">
+          드래그 회전 · 스크롤 줌 · 더블클릭 포커스/전체보기 · F 집중 보기
+        </div>
+      </div>
+
+      <!-- Bottom Floating Controls (Scale Ladder Mode) -->
+      <div id="ladderFooter" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-[min(660px,calc(100vw-24px))] pointer-events-none">
+        <div class="pointer-events-auto hud-glass w-full px-4 py-3 rounded-2xl text-white space-y-2.5 shadow-2xl">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <button id="btnLadderPrev" class="px-2.5 py-1 rounded-lg text-xs bg-white/10 hover:bg-white/20 transition-colors">◀ 이전</button>
+              <button id="btnLadderPlay" class="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 transition-colors">▶ 자동 투어</button>
+              <button id="btnLadderNext" class="px-2.5 py-1 rounded-lg text-xs bg-white/10 hover:bg-white/20 transition-colors">다음 ▶</button>
+              <button id="btnTourSpeed" title="자동 투어 속도 변경" class="px-2 py-1 rounded-lg text-[11px] font-mono bg-white/10 hover:bg-white/20 text-white/85 transition-colors">1.0×</button>
+            </div>
+            <div class="text-right min-w-0">
+              <div id="ladderFocusTitle" class="text-xs font-semibold truncate">지구 · Earth</div>
+              <div id="ladderFocusMeta" class="text-[11px] font-mono tabular-nums text-white/70">12,742 km (지구 × 1.00)</div>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2.5">
+              <span class="text-[11px] font-mono text-white/55 shrink-0">939 km</span>
+              <input id="ladderSlider" type="range" min="0" max="30" step="0.01" value="11" class="flex-1" />
+              <span class="text-[11px] font-mono text-white/55 shrink-0">29.9억 km</span>
+            </div>
+            <!-- Quick Cosmic Milestones -->
+            <div id="ladderMilestones" class="flex items-center justify-between gap-1 overflow-x-auto custom-scroll pt-0.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Keyboard Shortcuts Modal -->
+      <div id="helpModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">조작 및 단축키 안내</h3>
+            <button id="btnCloseHelp" class="w-7 h-7 rounded-lg hover:bg-[var(--secondary)] flex items-center justify-center text-sm">×</button>
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">3D 시점 회전</span><span class="font-mono">좌클릭 드래그 / 1손가락</span></div>
+            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">확대 · 축소</span><span class="font-mono">스크롤 휠 / 2손가락 핀치</span></div>
+            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">천체 포커스 / 전체 보기</span><span class="font-mono">천체 클릭 / 빈공간 더블클릭</span></div>
+            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">이전 / 다음 천체 이동</span><span class="font-mono">← / →</span></div>
+            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">집중 보기 (패널 숨기기)</span><span class="font-mono">F</span></div>
+            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">카메라 초기화</span><span class="font-mono">R</span></div>
+            <div class="flex justify-between py-1 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">라벨 / 격자 토글</span><span class="font-mono">L / G</span></div>
+            <div class="flex justify-between py-1"><span class="text-[var(--muted-foreground)]">스케일 투어 재생·정지</span><span class="font-mono">Space</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WebGL Fallback -->
+      <div id="webglError" class="hidden absolute inset-0 flex items-center justify-center p-6 bg-black text-white text-center z-40">
+        <div class="max-w-md space-y-2">
+          <h2 class="text-base font-semibold">WebGL 3D 컨텍스트를 초기화할 수 없습니다</h2>
+          <p class="text-xs text-white/70">브라우저의 하드웨어 가속 또는 WebGL 설정을 확인해 주세요.</p>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -344,7 +424,7 @@
   'use strict';
 
   // =========================================================================
-  // 1. ASTRONOMICAL CATALOG (31 Known Celestial Bodies, Scientifically Grounded)
+  // 1. ASTRONOMICAL CATALOG (31 Known Celestial Bodies)
   // =========================================================================
   const CATEGORIES = [
     { id: 'all', label: '전체' },
@@ -355,9 +435,6 @@
     { id: 'supergiant', label: '거성·초거성' }
   ];
 
-  // Visual shader types:
-  // 0 = rocky/cratered, 1 = icy/cracked, 2 = mars/desert, 3 = earth/ocean-clouds,
-  // 4 = thick-cloud(venus/titan), 5 = gas-giant(banded), 6 = hot-jupiter, 7 = star(plasma)
   const BODIES = [
     {
       id: 'ceres', nameKo: '세레스', nameEn: 'Ceres', category: 'moon', typeLabel: '왜행성 (소행성대)',
@@ -372,7 +449,7 @@
       diameterKm: 2377, massLabel: '0.0022 지구', tempK: 44, distLabel: '39.5 AU',
       isStar: false, shaderType: 0, tiltDeg: 119.6, spinSpeed: 0.14, oblateness: 0.0,
       colorA: [0.76, 0.67, 0.57], colorB: [0.44, 0.31, 0.24], colorC: [0.92, 0.89, 0.84],
-      atmoColor: [0.62, 0.78, 0.95], atmoStrength: 0.22, seed: 2.3, uiColor: '#c9b29a',
+      atmoColor: [0.62, 0.78, 0.95], atmoStrength: 0.24, seed: 2.3, uiColor: '#c9b29a',
       desc: '질소 빙하로 덮인 하트 모양의 톰보 평원(Sputnik Planitia)을 지닌 얼음 왜행성입니다.'
     },
     {
@@ -404,7 +481,7 @@
       diameterKm: 5150, massLabel: '0.0225 지구', tempK: 94, distLabel: '9.54 AU',
       isStar: false, shaderType: 4, tiltDeg: 0.3, spinSpeed: 0.12, oblateness: 0.0,
       colorA: [0.85, 0.63, 0.30], colorB: [0.68, 0.45, 0.18], colorC: [0.95, 0.78, 0.45],
-      atmoColor: [0.95, 0.70, 0.32], atmoStrength: 0.75, seed: 6.4, uiColor: '#d9a14a',
+      atmoColor: [0.95, 0.70, 0.32], atmoStrength: 0.82, seed: 6.4, uiColor: '#d9a14a',
       desc: '짙은 질소 대기와 액체 메탄 강·호수를 지닌 위성으로, 수성보다 지름이 더 큽니다.'
     },
     {
@@ -412,7 +489,7 @@
       diameterKm: 5268, massLabel: '0.0248 지구', tempK: 110, distLabel: '5.20 AU',
       isStar: false, shaderType: 1, tiltDeg: 0.2, spinSpeed: 0.16, oblateness: 0.0,
       colorA: [0.62, 0.58, 0.53], colorB: [0.35, 0.32, 0.29], colorC: [0.83, 0.81, 0.77],
-      atmoColor: [0.65, 0.72, 0.85], atmoStrength: 0.1, seed: 7.2, uiColor: '#9e9588',
+      atmoColor: [0.65, 0.72, 0.85], atmoStrength: 0.12, seed: 7.2, uiColor: '#9e9588',
       desc: '태양계에서 가장 큰 위성이며, 자체 자기장을 생성하는 유일한 위성입니다.'
     },
     {
@@ -420,7 +497,7 @@
       diameterKm: 6779, massLabel: '0.107 지구', tempK: 210, distLabel: '1.52 AU',
       isStar: false, shaderType: 2, tiltDeg: 25.2, spinSpeed: 0.26, oblateness: 0.006,
       colorA: [0.78, 0.38, 0.22], colorB: [0.46, 0.20, 0.13], colorC: [0.94, 0.93, 0.92],
-      atmoColor: [0.90, 0.54, 0.36], atmoStrength: 0.38, seed: 8.8, uiColor: '#d4633b',
+      atmoColor: [0.92, 0.56, 0.38], atmoStrength: 0.44, seed: 8.8, uiColor: '#d4633b',
       desc: '산화철 먼지로 붉게 빛나는 행성으로, 지름은 지구의 약 53%, 부피는 약 15% 수준입니다.'
     },
     {
@@ -434,9 +511,9 @@
     {
       id: 'trappist-1e', nameKo: 'TRAPPIST-1e', nameEn: 'TRAPPIST-1e', category: 'terrestrial', typeLabel: '생명가능지대 외계행성',
       diameterKm: 11720, massLabel: '0.692 지구', tempK: 251, distLabel: '40.7 광년',
-      isStar: false, shaderType: 3, tiltDeg: 3.0, spinSpeed: 0.22, oblateness: 0.0,
-      colorA: [0.10, 0.28, 0.52], colorB: [0.34, 0.44, 0.30], colorC: [0.88, 0.92, 0.96],
-      atmoColor: [0.42, 0.72, 0.98], atmoStrength: 0.55, seed: 10.6, uiColor: '#3b82b8',
+      isStar: false, shaderType: 3, tiltDeg: 3.0, spinSpeed: 0.22, oblateness: 0.0, hasCityLights: 0.0,
+      colorA: [0.09, 0.28, 0.54], colorB: [0.34, 0.44, 0.30], colorC: [0.88, 0.92, 0.96],
+      atmoColor: [0.42, 0.72, 0.98], atmoStrength: 0.62, seed: 10.6, uiColor: '#3b82b8',
       desc: '적색왜성 주위를 도는 지구 크기(0.92배)의 암석 외계행성으로, 액체 물 존재 유력 후보입니다.'
     },
     {
@@ -444,31 +521,31 @@
       diameterKm: 12104, massLabel: '0.815 지구', tempK: 737, distLabel: '0.72 AU',
       isStar: false, shaderType: 4, tiltDeg: 177.4, spinSpeed: -0.07, oblateness: 0.0,
       colorA: [0.90, 0.77, 0.52], colorB: [0.72, 0.56, 0.33], colorC: [0.98, 0.90, 0.72],
-      atmoColor: [0.96, 0.82, 0.52], atmoStrength: 0.65, seed: 11.4, uiColor: '#e3be76',
+      atmoColor: [0.96, 0.82, 0.52], atmoStrength: 0.72, seed: 11.4, uiColor: '#e3be76',
       desc: '지름이 지구의 95%로 쌍둥이 행성으로 불리지만, 극심한 온실효과로 표면이 460°C를 넘습니다.'
     },
     {
       id: 'earth', nameKo: '지구', nameEn: 'Earth', category: 'terrestrial', typeLabel: '암석 행성 (기준)',
       diameterKm: 12742, massLabel: '1.00 지구', tempK: 288, distLabel: '0 km (기준)',
-      isStar: false, shaderType: 3, tiltDeg: 23.4, spinSpeed: 0.28, oblateness: 0.003,
-      colorA: [0.08, 0.25, 0.56], colorB: [0.22, 0.48, 0.24], colorC: [0.95, 0.97, 0.99],
-      atmoColor: [0.34, 0.66, 1.0], atmoStrength: 0.72, seed: 12.2, uiColor: '#3b82f6',
+      isStar: false, shaderType: 3, tiltDeg: 23.4, spinSpeed: 0.26, oblateness: 0.003, hasCityLights: 1.0,
+      colorA: [0.07, 0.24, 0.56], colorB: [0.20, 0.47, 0.23], colorC: [0.96, 0.98, 1.0],
+      atmoColor: [0.34, 0.68, 1.0], atmoStrength: 0.85, seed: 12.2, uiColor: '#3b82f6',
       desc: '푸른 바다와 대륙, 산소 대기를 지닌 우리의 행성. 모든 천체 크기 비교의 기준점입니다.'
     },
     {
       id: 'kepler-452b', nameKo: '케플러-452b', nameEn: 'Kepler-452b', category: 'terrestrial', typeLabel: '슈퍼지구 외계행성',
       diameterKm: 20770, massLabel: '~5 지구', tempK: 265, distLabel: '1,800 광년',
-      isStar: false, shaderType: 3, tiltDeg: 14.0, spinSpeed: 0.24, oblateness: 0.0,
+      isStar: false, shaderType: 3, tiltDeg: 14.0, spinSpeed: 0.24, oblateness: 0.0, hasCityLights: 0.0,
       colorA: [0.12, 0.34, 0.52], colorB: [0.46, 0.42, 0.28], colorC: [0.92, 0.94, 0.96],
-      atmoColor: [0.46, 0.78, 0.92], atmoStrength: 0.62, seed: 13.7, uiColor: '#4da6b8',
+      atmoColor: [0.46, 0.78, 0.92], atmoStrength: 0.68, seed: 13.7, uiColor: '#4da6b8',
       desc: '태양과 비슷한 항성의 생명가능지대를 도는 지름 약 1.63배의 슈퍼지구 외계행성입니다.'
     },
     {
       id: 'neptune', nameKo: '해왕성', nameEn: 'Neptune', category: 'giant', typeLabel: '얼음 거대 행성',
       diameterKm: 49244, massLabel: '17.15 지구', tempK: 72, distLabel: '30.1 AU',
       isStar: false, shaderType: 5, tiltDeg: 28.3, spinSpeed: 0.36, oblateness: 0.017,
-      colorA: [0.16, 0.32, 0.78], colorB: [0.10, 0.21, 0.60], colorC: [0.58, 0.76, 0.98],
-      atmoColor: [0.32, 0.56, 1.0], atmoStrength: 0.62, bandFreq: 6.5, hasSpot: 0.0, seed: 14.3, uiColor: '#3b66e0',
+      colorA: [0.16, 0.34, 0.82], colorB: [0.10, 0.22, 0.62], colorC: [0.62, 0.80, 1.0],
+      atmoColor: [0.34, 0.60, 1.0], atmoStrength: 0.72, bandFreq: 6.5, hasSpot: 0.0, seed: 14.3, uiColor: '#3b66e0',
       desc: '시속 2,100 km의 초음속 폭풍이 몰아치는 태양계 최외곽의 깊은 푸른 얼음 거대 행성입니다.'
     },
     {
@@ -476,7 +553,7 @@
       diameterKm: 50724, massLabel: '14.54 지구', tempK: 76, distLabel: '19.2 AU',
       isStar: false, shaderType: 5, tiltDeg: 97.8, spinSpeed: -0.32, oblateness: 0.023,
       colorA: [0.55, 0.84, 0.88], colorB: [0.44, 0.74, 0.80], colorC: [0.76, 0.94, 0.96],
-      atmoColor: [0.58, 0.90, 0.95], atmoStrength: 0.55, bandFreq: 4.0, hasSpot: 0.0,
+      atmoColor: [0.58, 0.92, 0.96], atmoStrength: 0.64, bandFreq: 4.0, hasSpot: 0.0,
       ringInner: 1.55, ringOuter: 2.02, ringStyle: 1, seed: 15.1, uiColor: '#7ad3de',
       desc: '자전축이 97.8° 기울어져 옆으로 누워 자전하며, 희미한 수직 고리를 지니고 있습니다.'
     },
@@ -484,8 +561,8 @@
       id: 'saturn', nameKo: '토성', nameEn: 'Saturn', category: 'giant', typeLabel: '가스 거대 행성',
       diameterKm: 116460, massLabel: '95.16 지구', tempK: 134, distLabel: '9.54 AU',
       isStar: false, shaderType: 5, tiltDeg: 26.7, spinSpeed: 0.44, oblateness: 0.098,
-      colorA: [0.88, 0.79, 0.59], colorB: [0.74, 0.63, 0.43], colorC: [0.96, 0.91, 0.76],
-      atmoColor: [0.92, 0.84, 0.62], atmoStrength: 0.42, bandFreq: 11.0, hasSpot: 0.0,
+      colorA: [0.89, 0.80, 0.60], colorB: [0.75, 0.64, 0.44], colorC: [0.97, 0.92, 0.78],
+      atmoColor: [0.94, 0.86, 0.64], atmoStrength: 0.46, bandFreq: 11.0, hasSpot: 0.0,
       ringInner: 1.24, ringOuter: 2.34, ringStyle: 0, seed: 16.8, uiColor: '#dec285',
       desc: '얼음과 암석 입자로 이루어진 장대한 고리(폭 약 28만 km)를 지닌 태양계 2위 크기의 행성입니다.'
     },
@@ -493,39 +570,39 @@
       id: 'jupiter', nameKo: '목성', nameEn: 'Jupiter', category: 'giant', typeLabel: '가스 거대 행성',
       diameterKm: 139820, massLabel: '317.8 지구', tempK: 165, distLabel: '5.20 AU',
       isStar: false, shaderType: 5, tiltDeg: 3.1, spinSpeed: 0.48, oblateness: 0.065,
-      colorA: [0.85, 0.74, 0.58], colorB: [0.68, 0.42, 0.27], colorC: [0.95, 0.91, 0.84],
-      atmoColor: [0.90, 0.76, 0.58], atmoStrength: 0.35, bandFreq: 13.0, hasSpot: 1.0, seed: 17.5, uiColor: '#d99a62',
+      colorA: [0.86, 0.75, 0.59], colorB: [0.69, 0.42, 0.27], colorC: [0.96, 0.92, 0.85],
+      atmoColor: [0.92, 0.78, 0.60], atmoStrength: 0.38, bandFreq: 13.0, hasSpot: 1.0, seed: 17.5, uiColor: '#d99a62',
       desc: '태양계 최대 행성으로, 지구 1,300개 이상이 들어가는 부피와 거대한 대적점을 지니고 있습니다.'
     },
     {
       id: 'proxima', nameKo: '프록시마 센타우리', nameEn: 'Proxima Centauri', category: 'star', typeLabel: '적색왜성 (M5.5Ve)',
       diameterKm: 214550, massLabel: '0.122 태양', tempK: 3042, distLabel: '4.24 광년',
       isStar: true, shaderType: 7, tiltDeg: 0.0, spinSpeed: 0.18, oblateness: 0.0,
-      colorA: [0.76, 0.14, 0.06], colorB: [0.98, 0.42, 0.16], colorC: [1.0, 0.76, 0.46],
-      atmoColor: [1.0, 0.32, 0.12], atmoStrength: 1.0, seed: 18.2, uiColor: '#e8532a',
+      colorA: [0.76, 0.14, 0.06], colorB: [0.98, 0.42, 0.16], colorC: [1.0, 0.78, 0.48],
+      atmoColor: [1.0, 0.34, 0.12], atmoStrength: 1.0, seed: 18.2, uiColor: '#e8532a',
       desc: '태양계에서 가장 가까운 항성으로, 지름은 목성의 약 1.54배에 불과한 소형 적색왜성입니다.'
     },
     {
       id: 'wasp-12b', nameKo: 'WASP-12b', nameEn: 'WASP-12b', category: 'giant', typeLabel: '초고온 목성형 외계행성',
       diameterKm: 265600, massLabel: '467 지구', tempK: 2580, distLabel: '1,410 광년',
       isStar: false, shaderType: 6, tiltDeg: 5.0, spinSpeed: 0.30, oblateness: 0.08,
-      colorA: [0.18, 0.09, 0.08], colorB: [0.72, 0.20, 0.08], colorC: [1.0, 0.52, 0.16],
-      atmoColor: [0.98, 0.36, 0.14], atmoStrength: 0.70, bandFreq: 8.0, seed: 19.4, uiColor: '#c94322',
+      colorA: [0.18, 0.09, 0.08], colorB: [0.74, 0.22, 0.08], colorC: [1.0, 0.56, 0.18],
+      atmoColor: [0.98, 0.38, 0.14], atmoStrength: 0.76, bandFreq: 8.0, seed: 19.4, uiColor: '#c94322',
       desc: '모항성 열기로 대기가 부풀어 올라, 행성임에도 항성인 프록시마 센타우리보다 지름이 큽니다.'
     },
     {
       id: 'sun', nameKo: '태양', nameEn: 'Sun', category: 'star', typeLabel: '황색 주계열성 (G2V)',
       diameterKm: 1392700, massLabel: '1.00 태양', tempK: 5778, distLabel: '1.00 AU (1.5억 km)',
       isStar: true, shaderType: 7, tiltDeg: 7.25, spinSpeed: 0.14, oblateness: 0.0,
-      colorA: [0.96, 0.48, 0.08], colorB: [1.0, 0.80, 0.28], colorC: [1.0, 0.98, 0.86],
-      atmoColor: [1.0, 0.72, 0.22], atmoStrength: 1.15, seed: 20.1, uiColor: '#f5a623',
+      colorA: [0.96, 0.46, 0.06], colorB: [1.0, 0.80, 0.26], colorC: [1.0, 0.99, 0.88],
+      atmoColor: [1.0, 0.72, 0.22], atmoStrength: 1.18, seed: 20.1, uiColor: '#f5a623',
       desc: '태양계 전체 질량의 99.86%를 차지하며, 지구 지름의 약 109배, 부피로는 약 130만 배입니다.'
     },
     {
       id: 'sirius-a', nameKo: '시리우스 A', nameEn: 'Sirius A', category: 'star', typeLabel: '청백색 주계열성 (A1V)',
       diameterKm: 2380000, massLabel: '2.06 태양', tempK: 9940, distLabel: '8.6 광년',
       isStar: true, shaderType: 7, tiltDeg: 0.0, spinSpeed: 0.26, oblateness: 0.0,
-      colorA: [0.56, 0.76, 1.0], colorB: [0.84, 0.93, 1.0], colorC: [1.0, 1.0, 1.0],
+      colorA: [0.54, 0.76, 1.0], colorB: [0.84, 0.93, 1.0], colorC: [1.0, 1.0, 1.0],
       atmoColor: [0.54, 0.78, 1.0], atmoStrength: 1.25, seed: 21.6, uiColor: '#8ec5ff',
       desc: '밤하늘에서 가장 밝게 빛나는 항성으로, 태양 지름의 1.71배이며 25배 더 밝게 빛납니다.'
     },
@@ -533,7 +610,7 @@
       id: 'vega', nameKo: '베가', nameEn: 'Vega', category: 'star', typeLabel: '청백색 주계열성 (A0V)',
       diameterKm: 3286000, massLabel: '2.14 태양', tempK: 9602, distLabel: '25 광년',
       isStar: true, shaderType: 7, tiltDeg: 0.0, spinSpeed: 0.34, oblateness: 0.12,
-      colorA: [0.60, 0.80, 1.0], colorB: [0.88, 0.95, 1.0], colorC: [1.0, 1.0, 1.0],
+      colorA: [0.58, 0.80, 1.0], colorB: [0.88, 0.95, 1.0], colorC: [1.0, 1.0, 1.0],
       atmoColor: [0.60, 0.82, 1.0], atmoStrength: 1.22, seed: 22.3, uiColor: '#99ccff',
       desc: '거문고자리 직녀성으로, 매우 빠른 자전 속도 때문에 적도가 불룩하게 부풀어 오른 별입니다.'
     },
@@ -565,7 +642,7 @@
       id: 'rigel', nameKo: '리겔', nameEn: 'Rigel', category: 'supergiant', typeLabel: '청색 초거성 (B8Ia)',
       diameterKm: 109900000, massLabel: '21 태양', tempK: 12100, distLabel: '860 광년',
       isStar: true, shaderType: 7, tiltDeg: 0.0, spinSpeed: 0.12, oblateness: 0.0,
-      colorA: [0.42, 0.68, 1.0], colorB: [0.76, 0.90, 1.0], colorC: [1.0, 1.0, 1.0],
+      colorA: [0.40, 0.68, 1.0], colorB: [0.76, 0.90, 1.0], colorC: [1.0, 1.0, 1.0],
       atmoColor: [0.44, 0.74, 1.0], atmoStrength: 1.35, seed: 26.2, uiColor: '#6cb2ff',
       desc: '오리온자리에서 가장 밝은 청색 초거성으로, 태양의 약 79배 지름과 12만 배의 광도를 뿜어냅니다.'
     },
@@ -611,10 +688,9 @@
     }
   ];
 
-  // Ensure strictly sorted by diameter ascending
   BODIES.sort((a, b) => a.diameterKm - b.diameterKm);
-  const BODY_MAP = new Map(BODIES.map((b, idx) => [b.id, { ...b, index: idx }]));
-  BODIES.forEach((b, idx) => { b.index = idx; });
+  const BODY_MAP = new Map();
+  BODIES.forEach((b, idx) => { b.index = idx; BODY_MAP.set(b.id, b); });
 
   const PRESETS = [
     { id: 'solar-planets', label: '태양계 8행성', ids: ['mercury', 'mars', 'venus', 'earth', 'neptune', 'uranus', 'saturn', 'jupiter'], focus: 'saturn', ref: 'earth' },
@@ -625,11 +701,17 @@
     { id: 'exoplanets', label: '외계행성 vs 왜성', ids: ['earth', 'trappist-1e', 'kepler-452b', 'jupiter', 'proxima', 'wasp-12b'], focus: 'wasp-12b', ref: 'earth' }
   ];
 
+  const MILESTONE_IDS = ['ceres', 'moon', 'earth', 'jupiter', 'sun', 'arcturus', 'betelgeuse', 'stephenson-2-18'];
+  const TOUR_SPEEDS = [0.5, 1.0, 2.0];
+
   // =========================================================================
-  // 2. FORMATTING UTILITIES
+  // 2. FORMATTING & VISUAL HELPERS
   // =========================================================================
   function formatKm(km) {
-    if (km >= 1e9) return (km / 1e8).toFixed(2) + '억 km';
+    if (km >= 1e8) {
+      const v = km / 1e8;
+      return (Number.isInteger(v) ? v.toString() : v.toFixed(2).replace(/\.?0+$/, '')) + '억 km';
+    }
     if (km >= 1e6) return (km / 1e4).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '만 km';
     return Math.round(km).toLocaleString('ko-KR') + ' km';
   }
@@ -668,48 +750,68 @@
     return `${h}시간 ${m}분`;
   }
 
+  // Commercial airliner (900 km/h) equatorial circumnavigation time
+  function formatJetCircumference(km) {
+    const circum = Math.PI * km;
+    const hours = circum / 900;
+    if (hours < 48) return `여객기 일주 ${hours.toFixed(1)}시간`;
+    const days = hours / 24;
+    if (days < 365) return `여객기 일주 ${Math.round(days).toLocaleString('ko-KR')}일`;
+    const years = days / 365.25;
+    if (years < 10000) return `여객기 일주 ${Math.round(years).toLocaleString('ko-KR')}년`;
+    return `여객기 일주 ${formatKoreanCount(years)}년`;
+  }
+
+  function orbStyleFor(b) {
+    const cA = `rgb(${Math.round(b.colorA[0]*255)},${Math.round(b.colorA[1]*255)},${Math.round(b.colorA[2]*255)})`;
+    const cB = `rgb(${Math.round(b.colorB[0]*255)},${Math.round(b.colorB[1]*255)},${Math.round(b.colorB[2]*255)})`;
+    const cC = `rgb(${Math.round(b.colorC[0]*255)},${Math.round(b.colorC[1]*255)},${Math.round(b.colorC[2]*255)})`;
+    if (b.isStar) {
+      return `background: radial-gradient(circle at 38% 35%, ${cC}, ${cB} 52%, ${cA} 100%); color: ${b.uiColor};`;
+    }
+    return `background: radial-gradient(circle at 32% 30%, ${cC} 0%, ${cA} 45%, ${cB} 100%);`;
+  }
+
   // =========================================================================
   // 3. APPLICATION STATE
   // =========================================================================
   const state = {
-    mode: 'compare',          // 'compare' | 'ladder'
-    layout: 'lineup',         // 'lineup' | 'nested'
-    align: 'bottom',          // 'bottom' | 'center'
+    mode: 'compare',
+    layout: 'lineup',
+    align: 'bottom',
     showLabels: true,
     showGrid: true,
     spinEnabled: true,
     selectedIds: ['earth', 'jupiter', 'saturn', 'sun'],
-    focusedId: 'sun',
+    focusedId: 'saturn',
     referenceId: 'earth',
     activePresetId: null,
     category: 'all',
     search: '',
-    ladderPos: 11.0,          // index of Earth initially
+    ladderPos: 11.0,
     ladderPlaying: false,
-    leftOpen: window.innerWidth >= 768,
-    rightOpen: window.innerWidth >= 1024,
+    tourSpeedIdx: 1,
+    leftOpen: window.innerWidth >= 1024,
+    rightOpen: window.innerWidth >= 1200,
     hoveredId: null,
     time: 0
   };
 
-  // Camera state (spherical orbit around target in normalized world coordinates)
   const cam = {
-    yaw: 0.36,
-    pitch: 0.24,
+    yaw: 0.32,
+    pitch: 0.22,
     logDist: Math.log(14.5),
     targetX: 0,
     targetY: 1.8,
     targetZ: 0,
-    // Smooth goal values
-    gYaw: 0.36,
-    gPitch: 0.24,
+    gYaw: 0.32,
+    gPitch: 0.22,
     gLogDist: Math.log(14.5),
     gTargetX: 0,
     gTargetY: 1.8,
     gTargetZ: 0
   };
 
-  // Current rendered scene instances (recomputed per layout/frame)
   let sceneNodes = [];
   let worldScaleKmPerUnit = 1;
   let currentGridStepKm = 100000;
@@ -753,7 +855,6 @@
     return prog;
   }
 
-  // Shared 3D procedural noise GLSL snippet
   const NOISE_GLSL = `
     float hash31(vec3 p) {
       p = fract(p * 0.1031);
@@ -792,6 +893,55 @@
     }
   `;
 
+  // --- Program 0: Deep-Space Milky Way Nebula Skybox ---
+  const skyVS = `
+    precision highp float;
+    attribute vec2 aQuad;
+    varying vec2 vUV;
+    void main() {
+      vUV = aQuad;
+      gl_Position = vec4(aQuad, 0.9999, 1.0);
+    }
+  `;
+
+  const skyFS = `
+    precision highp float;
+    varying vec2 vUV;
+    uniform vec3 uCamRight;
+    uniform vec3 uCamUp;
+    uniform vec3 uCamFwd;
+    uniform float uAspect;
+    uniform float uTanHalf;
+
+    ${NOISE_GLSL}
+
+    void main() {
+      vec3 rd = normalize(uCamFwd + vUV.x * uAspect * uTanHalf * uCamRight + vUV.y * uTanHalf * uCamUp);
+
+      // Base deep space gradient
+      vec3 col = mix(vec3(0.012, 0.017, 0.032), vec3(0.022, 0.030, 0.052), rd.y * 0.5 + 0.5);
+
+      // Subtle tilted Milky Way galactic band
+      vec3 galAxis = normalize(vec3(0.28, 0.88, -0.38));
+      float galLat = dot(rd, galAxis);
+      float band = exp(-galLat * galLat * 11.5);
+
+      float n1 = fbm(rd * 3.8 + vec3(2.4, -1.1, 0.7));
+      float n2 = fbm(rd * 8.5 + vec3(n1 * 1.4));
+      float dustRift = smoothstep(0.42, 0.68, fbm(rd * 6.2 + vec3(-3.0, 1.8, 2.2))) * exp(-galLat * galLat * 48.0);
+
+      vec3 mwCool = vec3(0.065, 0.095, 0.165) * band * (0.45 + 0.9 * n1);
+      vec3 mwWarm = vec3(0.115, 0.090, 0.070) * band * smoothstep(0.46, 0.82, n2) * 0.55;
+      col += (mwCool + mwWarm) * (1.0 - dustRift * 0.68);
+
+      // Gentle vignette so center 3D stage feels crisp
+      float vig = 1.0 - dot(vUV * 0.42, vUV * 0.42);
+      col *= clamp(vig, 0.65, 1.0);
+
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
   // --- Program 1: Celestial Sphere (Planets & Stars) ---
   const sphereVS = `
     precision highp float;
@@ -826,6 +976,7 @@
     uniform float uAtmoStrength;
     uniform float uBandFreq;
     uniform float uHasSpot;
+    uniform float uHasCityLights;
     uniform float uSeed;
     uniform float uTime;
     uniform float uOpacity;
@@ -844,38 +995,37 @@
       float ndotv = clamp(dot(N, V), 0.0, 1.0);
       float fresnel = pow(1.0 - ndotv, 3.0);
       float ndotl = dot(N, L);
-      float diffuse = smoothstep(-0.18, 0.85, ndotl);
-      float ambient = 0.085;
+      float diffuse = smoothstep(-0.16, 0.86, ndotl);
+      float ambient = 0.075;
 
       vec3 col = uColorA;
 
       if (uType == 7) {
-        // STAR: Animated 3D turbulent plasma granulation + limb darkening
-        float t = uTime * 0.14;
-        vec3 q = sp * 4.5 + vec3(t, -t * 0.6, t * 0.4);
+        // STAR: High-detail boiling 3D plasma granulation + magnetic spots + limb darkening
+        float t = uTime * 0.12;
+        vec3 q = sp * 4.8 + vec3(t, -t * 0.55, t * 0.35);
         float n1 = fbm(q);
-        float n2 = fbm(sp * 9.5 + vec3(n1 * 1.8) - vec3(t * 0.9, t * 0.5, 0.0));
-        float gran = smoothstep(0.24, 0.80, n1 * 0.55 + n2 * 0.55);
-        float spots = smoothstep(0.25, 0.42, fbm(sp * 3.2 + vec3(0.0, t * 0.2, 0.0)));
+        float n2 = fbm(sp * 10.5 + vec3(n1 * 2.0) - vec3(t * 0.85, t * 0.45, 0.0));
+        float gran = smoothstep(0.22, 0.82, n1 * 0.52 + n2 * 0.58);
+        float spots = smoothstep(0.24, 0.42, fbm(sp * 3.5 + vec3(0.0, t * 0.18, 0.0)));
 
         vec3 baseCol = mix(uColorA, uColorB, gran);
-        baseCol = mix(baseCol, uColorC, pow(gran, 2.4));
-        baseCol *= (0.76 + 0.28 * spots);
+        baseCol = mix(baseCol, uColorC, pow(gran, 2.3));
+        baseCol *= (0.70 + 0.34 * spots);
 
-        // Physical limb darkening + hot rim flare
-        float limb = pow(ndotv, 0.42);
-        col = mix(uColorA * 0.85, baseCol * 1.18, limb);
-        col += uColorB * fresnel * 0.35;
+        float limb = pow(ndotv, 0.45);
+        col = mix(uColorA * 0.82, baseCol * 1.22, limb);
+        col += uColorB * pow(1.0 - ndotv, 4.0) * 0.42;
       } else if (uType == 0) {
         // ROCKY / CRATERED (Moon, Mercury, Ceres, Pluto)
         float maria = fbm(sp * 2.4);
-        float detail = fbm(sp * 11.0);
-        float craters = vnoise(sp * 24.0);
+        float detail = fbm(sp * 11.5);
+        float craters = vnoise(sp * 25.0);
         float rim = smoothstep(0.62, 0.78, craters) - smoothstep(0.78, 0.90, craters) * 0.5;
         col = mix(uColorB, uColorA, smoothstep(0.36, 0.64, maria));
         col = mix(col, uColorC, smoothstep(0.64, 0.84, detail) * 0.55);
         col *= (0.86 + 0.24 * detail + 0.18 * rim);
-        col *= (ambient + 0.95 * diffuse);
+        col *= (ambient + 0.96 * diffuse);
         col += uAtmoColor * fresnel * uAtmoStrength * (0.25 + 0.75 * max(ndotl, 0.0));
       } else if (uType == 1) {
         // ICY / LINEAE CRACKED (Europa, Ganymede)
@@ -884,53 +1034,65 @@
         float lineae = 1.0 - smoothstep(0.015, 0.065, crack1);
         col = mix(uColorA, uColorC, smoothstep(0.4, 0.75, baseN));
         col = mix(col, uColorB, lineae * 0.68);
-        float spec = pow(max(dot(reflect(-L, N), V), 0.0), 28.0) * 0.22;
-        col = col * (ambient + 0.95 * diffuse) + vec3(spec) * max(ndotl, 0.0);
+        float spec = pow(max(dot(reflect(-L, N), V), 0.0), 30.0) * 0.25;
+        col = col * (ambient + 0.96 * diffuse) + vec3(spec) * max(ndotl, 0.0);
         col += uAtmoColor * fresnel * uAtmoStrength;
       } else if (uType == 2) {
         // MARS
         float terrain = fbm(sp * 3.2);
-        float fine = fbm(sp * 12.0);
+        float fine = fbm(sp * 12.5);
         col = mix(uColorB, uColorA, smoothstep(0.35, 0.65, terrain));
         col *= (0.85 + 0.28 * fine);
         float polar = smoothstep(0.84, 0.92, abs(p.y) + (terrain - 0.5) * 0.12);
         col = mix(col, uColorC, polar);
-        col *= (ambient + 0.96 * diffuse);
+        col *= (ambient + 0.97 * diffuse);
         col += uAtmoColor * fresnel * uAtmoStrength * (0.3 + 0.7 * max(ndotl, 0.0));
       } else if (uType == 3) {
-        // EARTH / HABITABLE EXOPLANET
+        // EARTH / HABITABLE EXOPLANET (with coastal bathymetry, twilight tint & night city lights)
         float cont = fbm(sp * 2.8);
-        float landMask = smoothstep(0.51, 0.545, cont);
+        float landMask = smoothstep(0.505, 0.538, cont);
+        float coast = smoothstep(0.45, 0.515, cont) * (1.0 - landMask);
         float arid = fbm(sp * 5.2 + vec3(4.1));
-        vec3 ocean = mix(uColorA * 0.65, uColorA * 1.25, smoothstep(0.25, 0.51, cont));
-        vec3 land = mix(uColorB, vec3(0.68, 0.58, 0.36), smoothstep(0.48, 0.72, arid));
-        land = mix(land, vec3(0.55, 0.52, 0.48), smoothstep(0.70, 0.84, cont));
+        vec3 ocean = mix(uColorA * 0.60, uColorA * 1.28, smoothstep(0.22, 0.50, cont));
+        ocean = mix(ocean, vec3(0.08, 0.48, 0.62), coast * 0.55);
+
+        vec3 land = mix(uColorB, vec3(0.68, 0.57, 0.36), smoothstep(0.47, 0.71, arid));
+        land = mix(land, vec3(0.62, 0.60, 0.58), smoothstep(0.71, 0.85, cont));
         col = mix(ocean, land, landMask);
 
-        // Polar caps
         float polar = smoothstep(0.83, 0.91, abs(p.y) + (cont - 0.5) * 0.14);
         col = mix(col, uColorC, polar);
 
-        // Specular glint on oceans
         vec3 H = normalize(L + V);
-        float spec = pow(max(dot(N, H), 0.0), 42.0) * (1.0 - landMask) * (1.0 - polar) * 0.55;
+        float spec = pow(max(dot(N, H), 0.0), 46.0) * (1.0 - landMask) * (1.0 - polar) * 0.58;
 
-        // Animated swirling clouds
-        float cAngle = uTime * 0.03;
+        // Animated cloud layer
+        float cAngle = uTime * 0.028;
         float ca = cos(cAngle), sa = sin(cAngle);
         vec3 cp = vec3(p.x * ca - p.z * sa, p.y, p.x * sa + p.z * ca) + vec3(uSeed);
-        float clouds = smoothstep(0.49, 0.74, fbm(cp * 4.4 + vec3(fbm(cp * 2.2) * 0.6)));
+        float clouds = smoothstep(0.49, 0.74, fbm(cp * 4.5 + vec3(fbm(cp * 2.3) * 0.62)));
 
-        col = mix(col, uColorC, clouds * 0.82);
-        col = col * (ambient + 0.96 * diffuse) + vec3(spec) * (1.0 - clouds) * max(ndotl, 0.0);
-        col += uAtmoColor * fresnel * uAtmoStrength * (0.28 + 0.72 * smoothstep(-0.2, 0.6, ndotl));
+        col = mix(col, uColorC, clouds * 0.84);
+        float twilight = exp(-pow((ndotl + 0.02) * 7.5, 2.0));
+        col = col * (ambient + 0.97 * diffuse) + vec3(spec) * (1.0 - clouds) * max(ndotl, 0.0);
+        col += vec3(0.35, 0.14, 0.05) * twilight * 0.22;
+
+        // Subtle golden night-side city lights on Earth's continents
+        if (uHasCityLights > 0.5) {
+          float nightMask = smoothstep(0.05, -0.24, ndotl) * landMask * (1.0 - polar) * (1.0 - clouds * 0.75);
+          float cityCluster = vnoise(sp * 14.0) * vnoise(sp * 34.0);
+          float lights = smoothstep(0.42, 0.66, cityCluster) * nightMask;
+          col += vec3(1.0, 0.76, 0.36) * lights * 0.95;
+        }
+
+        col += uAtmoColor * fresnel * uAtmoStrength * (0.24 + 0.76 * smoothstep(-0.22, 0.60, ndotl));
       } else if (uType == 4) {
         // DENSE CLOUD PLANET (Venus, Titan)
         float sw = fbm(sp * 3.6 + vec3(uTime * 0.02, 0.0, 0.0));
         float band = sin(p.y * 8.0 + sw * 4.2) * 0.5 + 0.5;
         col = mix(uColorB, uColorA, band);
         col = mix(col, uColorC, smoothstep(0.52, 0.82, sw) * 0.5);
-        col *= (ambient + 0.94 * diffuse);
+        col *= (ambient + 0.95 * diffuse);
         col += uAtmoColor * fresnel * uAtmoStrength * (0.35 + 0.65 * max(ndotl, 0.0));
       } else if (uType == 5) {
         // GAS / ICE GIANT (Jupiter, Saturn, Uranus, Neptune)
@@ -939,42 +1101,40 @@
         float b1 = sin(lat) * 0.5 + 0.5;
         float b2 = sin(lat * 2.3 + 1.1) * 0.5 + 0.5;
         col = mix(uColorB, uColorA, b1);
-        col = mix(col, uColorC, smoothstep(0.55, 0.92, b2) * 0.55);
+        col = mix(col, uColorC, smoothstep(0.55, 0.92, b2) * 0.56);
 
-        // Jupiter's Great Red Spot
         if (uHasSpot > 0.5) {
           vec3 spotCenter = normalize(vec3(0.45, -0.34, 0.82));
           vec3 d = p - spotCenter;
           float sd = length(vec3(d.x * 1.1, d.y * 2.1, d.z * 1.1));
           float spotMask = 1.0 - smoothstep(0.10, 0.21, sd);
           float swirl = fbm(sp * 14.0 + vec3(sd * 8.0));
-          col = mix(col, vec3(0.76, 0.26, 0.14) * (0.85 + 0.3 * swirl), spotMask * 0.88);
+          col = mix(col, vec3(0.78, 0.27, 0.14) * (0.85 + 0.32 * swirl), spotMask * 0.90);
         }
 
-        // Subtle polar darkening
         col *= (1.0 - smoothstep(0.72, 0.98, abs(p.y)) * 0.22);
-        col *= (ambient + 0.94 * diffuse);
+        col *= (ambient + 0.95 * diffuse);
         col += uAtmoColor * fresnel * uAtmoStrength * (0.28 + 0.72 * max(ndotl, 0.0));
       } else if (uType == 6) {
         // ULTRA-HOT JUPITER (WASP-12b)
         float turb = fbm(sp * 4.5 + vec3(uTime * 0.05, 0.0, 0.0));
         float band = sin(p.y * 9.0 + turb * 3.5) * 0.5 + 0.5;
         col = mix(uColorA, uColorB, band * 0.85);
-        float glow = smoothstep(0.45, 0.88, turb) * (0.35 + 0.65 * max(ndotl, 0.0));
-        col = col * (0.22 + 0.85 * diffuse) + uColorC * glow * 0.55;
+        float glow = smoothstep(0.44, 0.88, turb) * (0.35 + 0.65 * max(ndotl, 0.0));
+        col = col * (0.20 + 0.85 * diffuse) + uColorC * glow * 0.62;
         col += uAtmoColor * fresnel * uAtmoStrength;
       }
 
       // Hover / Focus subtle rim cue
-      col += vec3(0.35, 0.65, 1.0) * fresnel * uHighlight * 0.6;
+      col += vec3(0.42, 0.74, 1.0) * fresnel * uHighlight * 0.62;
 
       // Nested translucent cutaway shell styling
       float alpha = uOpacity;
       if (uOpacity < 0.99) {
         float eqLine = 1.0 - smoothstep(0.005, 0.015, abs(p.y));
-        float merLine = 1.0 - smoothstep(0.005, 0.014, abs(p.x));
-        float shellAlpha = clamp(uOpacity * 0.18 + fresnel * 0.68 + eqLine * 0.48 + merLine * 0.14, 0.05, 0.88);
-        col = mix(col, mix(uColorB, vec3(1.0), 0.35), fresnel * 0.55 + eqLine * 0.50);
+        float merLine = 1.0 - smoothstep(0.004, 0.013, abs(p.x));
+        float shellAlpha = clamp(uOpacity * 0.16 + fresnel * 0.68 + eqLine * 0.52 + merLine * 0.14, 0.04, 0.88);
+        col = mix(col, mix(uColorB, vec3(1.0), 0.38), fresnel * 0.56 + eqLine * 0.52);
         alpha = shellAlpha;
       }
 
@@ -982,7 +1142,7 @@
     }
   `;
 
-  // --- Program 2: Planetary Rings (with real-time analytical planet shadow!) ---
+  // --- Program 2: Planetary Rings ---
   const ringVS = `
     precision highp float;
     attribute vec3 aPos;
@@ -1006,13 +1166,12 @@
     uniform float uOpacity;
     uniform vec3 uLightObj;
     void main() {
-      float t = vUV.x; // 0 = inner edge, 1 = outer edge
+      float t = vUV.x;
       if (t <= 0.001 || t >= 0.999) discard;
 
       vec3 col;
       float alpha;
       if (uStyle < 0.5) {
-        // Saturn multi-band rings with Cassini division
         float fine = sin(t * 140.0) * 0.12 + sin(t * 54.0) * 0.18 + sin(t * 23.0) * 0.15;
         float cassini = smoothstep(0.54, 0.56, t) * (1.0 - smoothstep(0.61, 0.635, t));
         float encke = smoothstep(0.84, 0.85, t) * (1.0 - smoothstep(0.865, 0.875, t));
@@ -1021,17 +1180,15 @@
         float cRing = mix(0.32, 0.92, smoothstep(0.12, 0.24, t));
         alpha = clamp((0.68 + fine) * innerFade * outerFade * cRing * (1.0 - cassini * 0.92) * (1.0 - encke * 0.75), 0.0, 0.92);
         vec3 innerCol = vec3(0.76, 0.69, 0.58);
-        vec3 outerCol = vec3(0.90, 0.84, 0.72);
+        vec3 outerCol = vec3(0.92, 0.86, 0.74);
         col = mix(innerCol, outerCol, smoothstep(0.15, 0.75, t)) * (0.90 + 0.18 * fine);
       } else {
-        // Uranus subtle narrow rings
         float bands = pow(sin(t * 26.0) * 0.5 + 0.5, 4.0);
         float edge = smoothstep(0.0, 0.1, t) * (1.0 - smoothstep(0.9, 1.0, t));
-        alpha = bands * edge * 0.36;
-        col = vec3(0.68, 0.84, 0.92);
+        alpha = bands * edge * 0.40;
+        col = vec3(0.68, 0.86, 0.94);
       }
 
-      // Analytical sphere shadow cast by unit planet sphere onto ring plane
       vec3 L = normalize(uLightObj);
       float proj = dot(vObjPos, L);
       float shadow = 1.0;
@@ -1069,32 +1226,34 @@
     void main() {
       float r = length(vUV);
       if (r > 1.0) discard;
-      // Sphere limb lies near r ~= 0.46 (for uSize = 2.15 * radius); peak right outside limb
-      float d = max(0.0, (r - 0.44) / 0.56);
+      float d = max(0.0, (r - 0.43) / 0.57);
       float angle = atan(vUV.y, vUV.x);
-      float rays = 0.86 + 0.14 * sin(angle * 7.0 + uTime * 0.5) * sin(angle * 11.0 - uTime * 0.35);
-      float innerGlow = exp(-d * 4.8) * 0.78;
-      float outerCorona = pow(max(0.0, 1.0 - d), 3.0) * 0.42 * rays;
+      float rays = 0.86 + 0.14 * sin(angle * 7.0 + uTime * 0.45) * sin(angle * 11.0 - uTime * 0.30);
+      float innerGlow = exp(-d * 4.5) * 0.82;
+      float outerCorona = pow(max(0.0, 1.0 - d), 2.8) * 0.44 * rays;
       float intensity = (innerGlow + outerCorona) * uStrength;
       vec3 col = mix(uColor, vec3(1.0, 0.98, 0.94), clamp(innerGlow * 0.55, 0.0, 0.55));
       gl_FragColor = vec4(col * intensity, clamp(intensity, 0.0, 1.0));
     }
   `;
 
-  // --- Program 4: Deep-Space Starfield Skybox ---
+  // --- Program 4: Deep-Space Starfield ---
   const starfieldVS = `
     precision highp float;
     attribute vec3 aPos;
     attribute vec3 aColor;
     attribute float aSize;
+    attribute float aPhase;
     uniform mat4 uProj;
     uniform mat4 uRotView;
     uniform float uPixelRatio;
+    uniform float uTime;
     varying vec3 vColor;
+    varying float vTwinkle;
     void main() {
       vColor = aColor;
-      vec4 clip = uProj * uRotView * vec4(aPos * 400.0, 1.0);
-      gl_Position = clip;
+      vTwinkle = 0.80 + 0.20 * sin(uTime * 1.4 + aPhase);
+      gl_Position = uProj * uRotView * vec4(aPos * 400.0, 1.0);
       gl_PointSize = aSize * uPixelRatio;
     }
   `;
@@ -1102,11 +1261,12 @@
   const starfieldFS = `
     precision highp float;
     varying vec3 vColor;
+    varying float vTwinkle;
     void main() {
       vec2 d = gl_PointCoord - vec2(0.5);
       float r = length(d) * 2.0;
       if (r > 1.0) discard;
-      float a = pow(1.0 - r, 2.2);
+      float a = pow(1.0 - r, 2.3) * vTwinkle;
       gl_FragColor = vec4(vColor, a);
     }
   `;
@@ -1135,36 +1295,53 @@
     uniform vec3 uLineColor;
     void main() {
       float dist = length(vLocalXZ) / uRadius;
-      float fade = 1.0 - smoothstep(0.35, 1.0, dist);
-      float alpha = mix(0.12, 0.28, vMajor) * fade;
+      float fade = 1.0 - smoothstep(0.32, 1.0, dist);
+      float alpha = mix(0.11, 0.27, vMajor) * fade;
       if (alpha < 0.005) discard;
       gl_FragColor = vec4(uLineColor, alpha);
     }
   `;
 
-  const progSphere = createProgram(sphereVS, sphereFS);
-  const progRing   = createProgram(ringVS, ringFS);
-  const progHalo   = createProgram(haloVS, haloFS);
-  const progStars  = createProgram(starfieldVS, starfieldFS);
-  const progGrid   = createProgram(gridVS, gridFS);
+  // --- Program 6: 3D Floor Diameter Footprint Ring ---
+  const footprintVS = `
+    precision highp float;
+    attribute vec3 aPos;
+    uniform mat4 uProj;
+    uniform mat4 uModelView;
+    void main() {
+      gl_Position = uProj * uModelView * vec4(aPos, 1.0);
+    }
+  `;
+
+  const footprintFS = `
+    precision highp float;
+    uniform vec3 uColor;
+    uniform float uAlpha;
+    void main() {
+      gl_FragColor = vec4(uColor, uAlpha);
+    }
+  `;
+
+  const progSky       = createProgram(skyVS, skyFS);
+  const progSphere    = createProgram(sphereVS, sphereFS);
+  const progRing      = createProgram(ringVS, ringFS);
+  const progHalo      = createProgram(haloVS, haloFS);
+  const progStars     = createProgram(starfieldVS, starfieldFS);
+  const progGrid      = createProgram(gridVS, gridFS);
+  const progFootprint = createProgram(footprintVS, footprintFS);
 
   // =========================================================================
-  // 5. GEOMETRY BUFFERS (Sphere, Ring, Halo Quad, Starfield, Grid)
+  // 5. GEOMETRY BUFFERS
   // =========================================================================
   function buildSphere(latSegs, lonSegs) {
     const pos = [];
     const idx = [];
     for (let y = 0; y <= latSegs; y++) {
-      const v = y / latSegs;
-      const theta = v * Math.PI;
+      const theta = (y / latSegs) * Math.PI;
       const st = Math.sin(theta), ct = Math.cos(theta);
       for (let x = 0; x <= lonSegs; x++) {
-        const u = x / lonSegs;
-        const phi = u * Math.PI * 2;
-        const px = st * Math.cos(phi);
-        const py = ct;
-        const pz = st * Math.sin(phi);
-        pos.push(px, py, pz);
+        const phi = (x / lonSegs) * Math.PI * 2;
+        pos.push(st * Math.cos(phi), ct, st * Math.sin(phi));
       }
     }
     for (let y = 0; y < latSegs; y++) {
@@ -1205,7 +1382,19 @@
     return { vbo, ibo, count: idx.length };
   }
 
-  function buildHaloQuad() {
+  function buildCircleLine(segs) {
+    const pos = [];
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      pos.push(Math.cos(a), 0, Math.sin(a));
+    }
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW);
+    return { vbo, count: segs };
+  }
+
+  function buildQuad() {
     const vbo = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -1216,32 +1405,33 @@
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
     const sz  = new Float32Array(count);
+    const ph  = new Float32Array(count);
     let seed = 421337;
     const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
     const palette = [
-      [0.75, 0.85, 1.0],
-      [0.95, 0.97, 1.0],
+      [0.74, 0.86, 1.0],
+      [0.96, 0.98, 1.0],
       [1.0, 0.95, 0.85],
-      [1.0, 0.84, 0.66],
-      [0.82, 0.90, 1.0]
+      [1.0, 0.82, 0.64],
+      [0.82, 0.91, 1.0]
     ];
     for (let i = 0; i < count; i++) {
       const u = rand() * 2 - 1;
       const theta = rand() * Math.PI * 2;
       const s = Math.sqrt(1 - u * u);
-      // Slight Milky Way band clustering
-      const y = (i % 3 === 0) ? u * 0.25 : u;
+      const y = (i % 3 === 0) ? u * 0.24 : u;
       const len = Math.hypot(s * Math.cos(theta), y, s * Math.sin(theta));
       pos[i * 3]     = (s * Math.cos(theta)) / len;
       pos[i * 3 + 1] = y / len;
       pos[i * 3 + 2] = (s * Math.sin(theta)) / len;
 
       const c = palette[Math.floor(rand() * palette.length)];
-      const bright = 0.35 + Math.pow(rand(), 2.2) * 0.65;
+      const bright = 0.35 + Math.pow(rand(), 2.1) * 0.65;
       col[i * 3]     = c[0] * bright;
       col[i * 3 + 1] = c[1] * bright;
       col[i * 3 + 2] = c[2] * bright;
-      sz[i] = 1.0 + Math.pow(rand(), 3.2) * 2.6;
+      sz[i] = 1.0 + Math.pow(rand(), 3.0) * 2.8;
+      ph[i] = rand() * Math.PI * 2;
     }
     const pBuf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, pBuf);
@@ -1252,7 +1442,10 @@
     const sBuf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, sBuf);
     gl.bufferData(gl.ARRAY_BUFFER, sz, gl.STATIC_DRAW);
-    return { pBuf, cBuf, sBuf, count };
+    const phBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, phBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, ph, gl.STATIC_DRAW);
+    return { pBuf, cBuf, sBuf, phBuf, count };
   }
 
   function buildGrid(halfCells) {
@@ -1268,16 +1461,20 @@
     return { vbo, count: verts.length / 4, halfCells };
   }
 
-  const geoSphere = buildSphere(48, 64);
+  const geoSphere     = buildSphere(52, 68);
   const geoSaturnRing = buildRing(1.24, 2.34, 96);
   const geoUranusRing = buildRing(1.55, 2.02, 72);
-  const geoHalo = buildHaloQuad();
-  const geoStars = buildStarfield(2000);
-  const geoGrid = buildGrid(25);
+  const geoCircle     = buildCircleLine(72);
+  const geoQuad       = buildQuad();
+  const geoStars      = buildStarfield(2400);
+  const geoGrid       = buildGrid(25);
 
   // =========================================================================
   // 6. HIGH-PRECISION FLOAT64 3D MATRIX MATH
   // =========================================================================
+  const FOV_Y_RAD = 44 * Math.PI / 180;
+  const TAN_HALF_FOV = Math.tan(FOV_Y_RAD * 0.5);
+
   function mat4Perspective(fovy, aspect, near, far) {
     const f = 1.0 / Math.tan(fovy / 2);
     const nf = 1 / (near - far);
@@ -1297,52 +1494,38 @@
     const eyeY = cam.targetY + dist * sp;
     const eyeZ = cam.targetZ + dist * cp * cy;
 
-    // Forward = normalize(target - eye)
     let fx = cam.targetX - eyeX, fy = cam.targetY - eyeY, fz = cam.targetZ - eyeZ;
     const fl = Math.hypot(fx, fy, fz) || 1;
     fx /= fl; fy /= fl; fz /= fl;
 
-    // Right = normalize(cross(forward, up(0,1,0)))
     let rx = -fz, ry = 0, rz = fx;
     const rl = Math.hypot(rx, ry, rz) || 1;
     rx /= rl; rz /= rl;
 
-    // True Up = cross(right, forward)
     const ux = ry * fz - rz * fy;
     const uy = rz * fx - rx * fz;
     const uz = rx * fy - ry * fx;
 
-    return {
-      dist,
-      eye: [eyeX, eyeY, eyeZ],
-      right: [rx, ry, rz],
-      up: [ux, uy, uz],
-      fwd: [fx, fy, fz]
-    };
+    return { dist, eye: [eyeX, eyeY, eyeZ], right: [rx, ry, rz], up: [ux, uy, uz], fwd: [fx, fy, fz] };
   }
 
-  // Computes camera-relative ModelView matrix in Float64 for rock-solid precision across 10^6 scale!
   function buildCameraRelativeMV(basis, posX, posY, posZ, sx, sy, sz, tiltRad, spinRad) {
     const dx = posX - basis.eye[0];
     const dy = posY - basis.eye[1];
     const dz = posZ - basis.eye[2];
-
     const r = basis.right, u = basis.up, f = basis.fwd;
-    // Center in view space
+
     const tx = dx * r[0] + dy * r[1] + dz * r[2];
     const ty = dx * u[0] + dy * u[1] + dz * u[2];
     const tz = -(dx * f[0] + dy * f[1] + dz * f[2]);
 
-    // Object local rotation: Rz(tilt) * Ry(spin)
     const ct = Math.cos(tiltRad), st = Math.sin(tiltRad);
     const cs = Math.cos(spinRad), ss = Math.sin(spinRad);
 
-    // Local axes in world space (columns of Rz * Ry)
     const lx0 = ct * cs,  lx1 = st * cs,  lx2 = -ss;
     const ly0 = -st,      ly1 = ct,       ly2 = 0;
     const lz0 = ct * ss,  lz1 = st * ss,  lz2 = cs;
 
-    // Transform columns into view space (V * R)
     const m00 = lx0 * r[0] + lx1 * r[1] + lx2 * r[2];
     const m10 = lx0 * u[0] + lx1 * u[1] + lx2 * u[2];
     const m20 = -(lx0 * f[0] + lx1 * f[1] + lx2 * f[2]);
@@ -1366,7 +1549,7 @@
       m01, m11, m21,
       m02, m12, m22
     ]);
-    return { mv, normalMat, viewCenter: [tx, ty, tz], rotCols: [lx0, lx1, lx2, ly0, ly1, ly2, lz0, lz1, lz2] };
+    return { mv, normalMat, viewCenter: [tx, ty, tz] };
   }
 
   function buildViewRotationOnly(basis) {
@@ -1379,7 +1562,6 @@
     ]);
   }
 
-  // Project a 3D world point to 2D CSS pixel coordinates
   function projectToScreen(basis, projMat, wx, wy, wz, cssW, cssH) {
     const dx = wx - basis.eye[0];
     const dy = wy - basis.eye[1];
@@ -1387,12 +1569,9 @@
     const vx = dx * basis.right[0] + dy * basis.right[1] + dz * basis.right[2];
     const vy = dx * basis.up[0] + dy * basis.up[1] + dz * basis.up[2];
     const vz = -(dx * basis.fwd[0] + dy * basis.fwd[1] + dz * basis.fwd[2]);
-    if (vz >= -1e-7) return null; // Behind camera
-    const cx = projMat[0] * vx;
-    const cy = projMat[5] * vy;
-    const cw = -vz;
-    const ndcX = cx / cw;
-    const ndcY = cy / cw;
+    if (vz >= -1e-7) return null;
+    const ndcX = (projMat[0] * vx) / (-vz);
+    const ndcY = (projMat[5] * vy) / (-vz);
     return {
       x: (ndcX * 0.5 + 0.5) * cssW,
       y: (1.0 - (ndcY * 0.5 + 0.5)) * cssH,
@@ -1401,7 +1580,7 @@
   }
 
   // =========================================================================
-  // 7. SCENE LAYOUT ENGINE (Compare Lineup, Compare Nested, Cosmic Ladder)
+  // 7. SCENE LAYOUT ENGINE
   // =========================================================================
   function computeSceneNodes() {
     const nodes = [];
@@ -1412,34 +1591,24 @@
         .filter(Boolean)
         .sort((a, b) => a.diameterKm - b.diameterKm);
 
-      if (bodies.length === 0) {
-        sceneNodes = [];
-        return;
-      }
+      if (bodies.length === 0) { sceneNodes = []; return; }
 
       const maxRkm = bodies[bodies.length - 1].diameterKm * 0.5;
-      worldScaleKmPerUnit = maxRkm / 3.8; // Largest body radius = 3.8 units
+      worldScaleKmPerUnit = maxRkm / 3.8;
 
       if (state.layout === 'nested') {
-        // Concentric Matryoshka comparison (smallest opaque core inside translucent shells)
         for (let i = 0; i < bodies.length; i++) {
           const b = bodies[i];
           const r = (b.diameterKm * 0.5) / worldScaleKmPerUnit;
           const y = (state.align === 'bottom') ? r : 0;
-          const isInner = (i === 0);
           nodes.push({
-            body: b,
-            x: 0,
-            y,
-            z: 0,
-            r,
-            opacity: isInner ? 1.0 : Math.max(0.18, 0.42 - (i - 1) * 0.05),
+            body: b, x: 0, y, z: 0, r,
+            opacity: i === 0 ? 1.0 : Math.max(0.18, 0.42 - (i - 1) * 0.05),
             nestedRank: i
           });
         }
         currentGridY = (state.align === 'bottom') ? 0 : -3.8 * 1.18;
       } else {
-        // Side-by-side 1:1 true-scale lineup with proportional gaps
         let cursor = 0;
         const rawX = [];
         for (let i = 0; i < bodies.length; i++) {
@@ -1459,7 +1628,6 @@
             cursor = cx + ext;
           }
         }
-        // Center horizontally around midpoint of total span
         const firstExt = bodies[0].ringOuter
           ? (bodies[0].diameterKm * 0.5 / worldScaleKmPerUnit) * bodies[0].ringOuter
           : (bodies[0].diameterKm * 0.5 / worldScaleKmPerUnit);
@@ -1469,37 +1637,24 @@
           const b = bodies[i];
           const r = (b.diameterKm * 0.5) / worldScaleKmPerUnit;
           const y = (state.align === 'bottom') ? r : 0;
-          nodes.push({
-            body: b,
-            x: rawX[i] - midX,
-            y,
-            z: 0,
-            r,
-            opacity: 1.0,
-            nestedRank: -1
-          });
+          nodes.push({ body: b, x: rawX[i] - midX, y, z: 0, r, opacity: 1.0, nestedRank: -1 });
         }
         currentGridY = (state.align === 'bottom') ? 0 : -3.8 * 1.18;
       }
     } else {
-      // COSMIC SCALE LADDER MODE: Continuous logarithmic zoom across all 31 bodies!
       const pos = Math.max(0, Math.min(BODIES.length - 1, state.ladderPos));
       const i0 = Math.floor(pos);
       const i1 = Math.min(BODIES.length - 1, i0 + 1);
       const frac = pos - i0;
 
-      // Smooth log-radius focal scale
       const logR = Math.log(BODIES[i0].diameterKm * 0.5) * (1 - frac) + Math.log(BODIES[i1].diameterKm * 0.5) * frac;
-      const focalRkm = Math.exp(logR);
-      worldScaleKmPerUnit = focalRkm / 2.25;
+      worldScaleKmPerUnit = Math.exp(logR) / 2.25;
 
-      // Show a sliding window of neighbors around current index
       const startIdx = Math.max(0, i0 - 2);
       const endIdx = Math.min(BODIES.length - 1, i1 + 2);
       const windowBodies = [];
       for (let i = startIdx; i <= endIdx; i++) windowBodies.push(BODIES[i]);
 
-      // Lay them out sequentially with proportional spacing, anchored smoothly at interpolated focus X = 0
       const xs = [];
       let cursor = 0;
       for (let k = 0; k < windowBodies.length; k++) {
@@ -1520,25 +1675,12 @@
         }
       }
 
-      const k0 = i0 - startIdx;
-      const k1 = i1 - startIdx;
-      const anchorX = xs[k0] * (1 - frac) + xs[k1] * frac;
-
+      const anchorX = xs[i0 - startIdx] * (1 - frac) + xs[i1 - startIdx] * frac;
       for (let k = 0; k < windowBodies.length; k++) {
         const b = windowBodies[k];
         const r = (b.diameterKm * 0.5) / worldScaleKmPerUnit;
-        const distFromFocus = Math.abs(b.index - pos);
-        const fade = Math.max(0.0, Math.min(1.0, 2.35 - distFromFocus));
-        if (fade <= 0.02) continue;
-        nodes.push({
-          body: b,
-          x: xs[k] - anchorX,
-          y: r, // Bottom-aligned on cosmic floor
-          z: 0,
-          r,
-          opacity: 1.0,
-          nestedRank: -1
-        });
+        if (Math.abs(b.index - pos) > 2.35) continue;
+        nodes.push({ body: b, x: xs[k] - anchorX, y: r, z: 0, r, opacity: 1.0, nestedRank: -1 });
       }
       currentGridY = 0;
     }
@@ -1546,15 +1688,26 @@
     sceneNodes = nodes;
   }
 
+  // Compute usable central horizontal span accounting for open floating drawers
+  function getEffectiveAspectFactor() {
+    const w = Math.max(320, canvas.clientWidth);
+    const leftOcc = state.leftOpen && w >= 768 ? 304 : 0;
+    const rightOcc = state.rightOpen && w >= 1024 ? 336 : 0;
+    const freeW = Math.max(240, w - leftOcc - rightOcc);
+    return { freeW, freeRatio: freeW / w, shiftRatio: ((leftOcc - rightOcc) * 0.5) / w };
+  }
+
   function frameAll(instant = false) {
     computeSceneNodes();
     if (sceneNodes.length === 0) return;
+
+    const { freeRatio } = getEffectiveAspectFactor();
 
     if (state.mode === 'ladder') {
       cam.gTargetX = 0;
       cam.gTargetY = 2.05;
       cam.gTargetZ = 0;
-      cam.gLogDist = Math.log(9.8);
+      cam.gLogDist = Math.log(9.8 / Math.max(0.58, Math.sqrt(freeRatio)));
       if (instant) {
         cam.targetX = cam.gTargetX; cam.targetY = cam.gTargetY; cam.targetZ = cam.gTargetZ;
         cam.logDist = cam.gLogDist;
@@ -1572,18 +1725,17 @@
     }
     const spanX = Math.max(0.1, maxX - minX);
     const spanY = Math.max(0.1, maxY - minY);
-    const aspect = Math.max(0.5, canvas.clientWidth / Math.max(1, canvas.clientHeight));
-    const fovY = 44 * Math.PI / 180;
-    const distY = (spanY * 0.5) / Math.tan(fovY * 0.5);
-    const distX = (spanX * 0.5) / (Math.tan(fovY * 0.5) * aspect);
+    const aspect = Math.max(0.5, (canvas.clientWidth * freeRatio) / Math.max(1, canvas.clientHeight));
+    const distY = (spanY * 0.5) / TAN_HALF_FOV;
+    const distX = (spanX * 0.5) / (TAN_HALF_FOV * aspect);
     const dist = Math.max(distX, distY) * 1.48;
 
     cam.gTargetX = (minX + maxX) * 0.5;
     cam.gTargetY = (minY + maxY) * 0.5;
     cam.gTargetZ = 0;
     cam.gLogDist = Math.log(Math.max(0.001, dist));
-    cam.gYaw = state.layout === 'nested' ? 0.52 : 0.22;
-    cam.gPitch = state.layout === 'nested' ? 0.26 : 0.18;
+    cam.gYaw = state.layout === 'nested' ? 0.52 : 0.20;
+    cam.gPitch = state.layout === 'nested' ? 0.25 : 0.17;
 
     if (instant) {
       cam.targetX = cam.gTargetX; cam.targetY = cam.gTargetY; cam.targetZ = cam.gTargetZ;
@@ -1595,10 +1747,11 @@
     const node = sceneNodes.find(n => n.body.id === id);
     if (!node) return;
     const ext = node.body.ringOuter ? node.r * node.body.ringOuter : node.r;
+    const { freeRatio } = getEffectiveAspectFactor();
     cam.gTargetX = node.x;
     cam.gTargetY = node.y;
     cam.gTargetZ = node.z;
-    cam.gLogDist = Math.log(Math.max(1e-5, ext * 3.8));
+    cam.gLogDist = Math.log(Math.max(1e-5, ext * (3.7 / Math.max(0.62, Math.sqrt(freeRatio)))));
     if (state.layout === 'nested') {
       cam.gYaw = 0.45;
       cam.gPitch = 0.24;
@@ -1628,11 +1781,12 @@
 
   const labelPool = new Map();
   const labelsLayer = document.getElementById('labelsLayer');
+  const leadersSvg = document.getElementById('leadersSvg');
   const hudScaleGridBadge = document.getElementById('hudScaleGridBadge');
+  const hudScaleSep = document.getElementById('hudScaleSep');
   const tinyHintEl = document.getElementById('tinyHint');
   const tinyHintText = document.getElementById('tinyHintText');
   let smallestTinyNode = null;
-
   let lastFrameTs = performance.now();
 
   function renderFrame(ts) {
@@ -1640,9 +1794,8 @@
     lastFrameTs = ts;
     state.time += dt;
 
-    // Auto tour progression in Scale Ladder mode
     if (state.mode === 'ladder' && state.ladderPlaying) {
-      state.ladderPos += dt * 0.42;
+      state.ladderPos += dt * 0.42 * TOUR_SPEEDS[state.tourSpeedIdx];
       if (state.ladderPos >= BODIES.length - 1) {
         state.ladderPos = BODIES.length - 1;
         state.ladderPlaying = false;
@@ -1651,7 +1804,6 @@
       syncLadderFromPos(false);
     }
 
-    // Smooth camera damping
     const damp = 1 - Math.exp(-dt * 8.5);
     cam.yaw += (cam.gYaw - cam.yaw) * damp;
     cam.pitch += (cam.gPitch - cam.pitch) * damp;
@@ -1667,7 +1819,6 @@
     const aspect = w / h;
     const basis = getCameraBasis();
 
-    // Dynamic near/far planes to avoid z-fighting across 1,000,000x scale differences
     let minSurfDist = basis.dist;
     let maxFarDist = basis.dist + 20;
     for (const n of sceneNodes) {
@@ -1678,25 +1829,41 @@
     }
     const near = Math.max(1e-6, Math.min(basis.dist * 0.004, minSurfDist * 0.25));
     const far = Math.max(maxFarDist * 3.0, near * 25000.0, 600.0);
-    const projMat = mat4Perspective(44 * Math.PI / 180, aspect, near, far);
+    const projMat = mat4Perspective(FOV_Y_RAD, aspect, near, far);
 
-    // Deep space background (subtly tinted for visual richness)
-    gl.clearColor(0.018, 0.024, 0.042, 1.0);
+    gl.clearColor(0.012, 0.017, 0.032, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    // 1. Draw Deep-Space Starfield Skybox
+    // 0. Deep-Space Milky Way Nebula Skybox
     gl.disable(gl.DEPTH_TEST);
     gl.depthMask(false);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.CULL_FACE);
+    gl.useProgram(progSky);
+    gl.uniform3fv(gl.getUniformLocation(progSky, 'uCamRight'), basis.right);
+    gl.uniform3fv(gl.getUniformLocation(progSky, 'uCamUp'), basis.up);
+    gl.uniform3fv(gl.getUniformLocation(progSky, 'uCamFwd'), basis.fwd);
+    gl.uniform1f(gl.getUniformLocation(progSky, 'uAspect'), aspect);
+    gl.uniform1f(gl.getUniformLocation(progSky, 'uTanHalf'), TAN_HALF_FOV);
+    const aSkyQuad = gl.getAttribLocation(progSky, 'aQuad');
+    gl.bindBuffer(gl.ARRAY_BUFFER, geoQuad);
+    gl.enableVertexAttribArray(aSkyQuad);
+    gl.vertexAttribPointer(aSkyQuad, 2, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    // 1. Twinkling 3D Starfield
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     gl.useProgram(progStars);
     gl.uniformMatrix4fv(gl.getUniformLocation(progStars, 'uProj'), false, projMat);
     gl.uniformMatrix4fv(gl.getUniformLocation(progStars, 'uRotView'), false, buildViewRotationOnly(basis));
     gl.uniform1f(gl.getUniformLocation(progStars, 'uPixelRatio'), dpr);
+    gl.uniform1f(gl.getUniformLocation(progStars, 'uTime'), state.time);
 
     const aStarPos = gl.getAttribLocation(progStars, 'aPos');
     const aStarCol = gl.getAttribLocation(progStars, 'aColor');
     const aStarSz  = gl.getAttribLocation(progStars, 'aSize');
+    const aStarPh  = gl.getAttribLocation(progStars, 'aPhase');
     gl.bindBuffer(gl.ARRAY_BUFFER, geoStars.pBuf);
     gl.enableVertexAttribArray(aStarPos);
     gl.vertexAttribPointer(aStarPos, 3, gl.FLOAT, false, 0, 0);
@@ -1706,11 +1873,15 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, geoStars.sBuf);
     gl.enableVertexAttribArray(aStarSz);
     gl.vertexAttribPointer(aStarSz, 1, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, geoStars.phBuf);
+    gl.enableVertexAttribArray(aStarPh);
+    gl.vertexAttribPointer(aStarPh, 1, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.POINTS, 0, geoStars.count);
     gl.disableVertexAttribArray(aStarCol);
     gl.disableVertexAttribArray(aStarSz);
+    gl.disableVertexAttribArray(aStarPh);
 
-    // 2. Draw Adaptive 3D Scale Reference Grid
+    // 2. Adaptive 3D Scale Grid + Floor Diameter Footprint Rings
     gl.enable(gl.DEPTH_TEST);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     if (state.showGrid && sceneNodes.length > 0) {
@@ -1721,7 +1892,6 @@
       currentGridStepKm = niceMul * pow10;
       const stepUnits = currentGridStepKm / worldScaleKmPerUnit;
 
-      // Snap grid origin near camera target so it stays centered even when zoomed in
       const snapX = Math.round(cam.targetX / (stepUnits * 5)) * (stepUnits * 5);
       const snapZ = Math.round(cam.targetZ / (stepUnits * 5)) * (stepUnits * 5);
       const gridMV = buildCameraRelativeMV(basis, snapX, currentGridY, snapZ, stepUnits, 1, stepUnits, 0, 0);
@@ -1730,7 +1900,7 @@
       gl.uniformMatrix4fv(gl.getUniformLocation(progGrid, 'uProj'), false, projMat);
       gl.uniformMatrix4fv(gl.getUniformLocation(progGrid, 'uModelView'), false, gridMV.mv);
       gl.uniform1f(gl.getUniformLocation(progGrid, 'uRadius'), geoGrid.halfCells);
-      gl.uniform3f(gl.getUniformLocation(progGrid, 'uLineColor'), 0.45, 0.62, 0.85);
+      gl.uniform3f(gl.getUniformLocation(progGrid, 'uLineColor'), 0.45, 0.64, 0.88);
 
       const aGridPos = gl.getAttribLocation(progGrid, 'aPos');
       const aGridMaj = gl.getAttribLocation(progGrid, 'aMajor');
@@ -1742,18 +1912,35 @@
       gl.drawArrays(gl.LINES, 0, geoGrid.count);
       gl.disableVertexAttribArray(aGridMaj);
 
+      // Draw subtle equatorial diameter footprint ring on the floor under each celestial body
+      gl.useProgram(progFootprint);
+      gl.uniformMatrix4fv(gl.getUniformLocation(progFootprint, 'uProj'), false, projMat);
+      const aFpPos = gl.getAttribLocation(progFootprint, 'aPos');
+      gl.bindBuffer(gl.ARRAY_BUFFER, geoCircle.vbo);
+      gl.enableVertexAttribArray(aFpPos);
+      gl.vertexAttribPointer(aFpPos, 3, gl.FLOAT, false, 0, 0);
+      for (const n of sceneNodes) {
+        const b = n.body;
+        const fpMV = buildCameraRelativeMV(basis, n.x, currentGridY + 0.002, n.z, n.r, 1, n.r, 0, 0);
+        const isFoc = (state.focusedId === b.id || state.hoveredId === b.id);
+        gl.uniformMatrix4fv(gl.getUniformLocation(progFootprint, 'uModelView'), false, fpMV.mv);
+        gl.uniform3fv(gl.getUniformLocation(progFootprint, 'uColor'), b.isStar ? b.atmoColor : b.colorC);
+        gl.uniform1f(gl.getUniformLocation(progFootprint, 'uAlpha'), isFoc ? 0.65 : 0.24);
+        gl.drawArrays(gl.LINE_LOOP, 0, geoCircle.count);
+      }
+
       hudScaleGridBadge.textContent = `격자 1칸 = ${formatKm(currentGridStepKm)}`;
       hudScaleGridBadge.classList.remove('hidden');
+      hudScaleSep.classList.remove('hidden');
     } else {
       hudScaleGridBadge.classList.add('hidden');
+      hudScaleSep.classList.add('hidden');
     }
 
-    // Transform directional sunlight into view space
     const lxV = lightDirWorld[0] * basis.right[0] + lightDirWorld[1] * basis.right[1] + lightDirWorld[2] * basis.right[2];
     const lyV = lightDirWorld[0] * basis.up[0]    + lightDirWorld[1] * basis.up[1]    + lightDirWorld[2] * basis.up[2];
     const lzV = -(lightDirWorld[0] * basis.fwd[0] + lightDirWorld[1] * basis.fwd[1]   + lightDirWorld[2] * basis.fwd[2]);
 
-    // Precompute transforms & distances for sorting
     const renderItems = sceneNodes.map(n => {
       const b = n.body;
       const tiltRad = (b.tiltDeg || 0) * Math.PI / 180;
@@ -1764,14 +1951,11 @@
       return { node: n, xform, distCam, tiltRad, spinRad };
     });
 
-    // Separate opaque and translucent (nested shells)
     const opaqueItems = renderItems.filter(it => it.node.opacity >= 0.99);
     const transItems  = renderItems.filter(it => it.node.opacity < 0.99);
-    // Opaque: front-to-back or back-to-front; nested translucent: inner-to-outer so every shell layers cleanly
     opaqueItems.sort((a, b) => b.distCam - a.distCam);
     transItems.sort((a, b) => a.node.nestedRank - b.node.nestedRank);
 
-    // Helper to draw a sphere item
     function drawSphereItem(item) {
       const n = item.node;
       const b = n.body;
@@ -1787,6 +1971,7 @@
       gl.uniform1f(gl.getUniformLocation(progSphere, 'uAtmoStrength'), b.atmoStrength);
       gl.uniform1f(gl.getUniformLocation(progSphere, 'uBandFreq'), b.bandFreq || 8.0);
       gl.uniform1f(gl.getUniformLocation(progSphere, 'uHasSpot'), b.hasSpot || 0.0);
+      gl.uniform1f(gl.getUniformLocation(progSphere, 'uHasCityLights'), b.hasCityLights || 0.0);
       gl.uniform1f(gl.getUniformLocation(progSphere, 'uSeed'), b.seed);
       gl.uniform1f(gl.getUniformLocation(progSphere, 'uTime'), state.time);
       gl.uniform1f(gl.getUniformLocation(progSphere, 'uOpacity'), n.opacity);
@@ -1806,14 +1991,11 @@
       gl.disableVertexAttribArray(aNorm);
     }
 
-    // Helper to draw planetary ring
     function drawRingItem(item) {
       const b = item.node.body;
       if (!b.ringOuter) return;
       const ringGeo = b.ringStyle === 0 ? geoSaturnRing : geoUranusRing;
-      // Ring uses tilt only (no oblateness scaling, uniform radius scale)
       const rxform = buildCameraRelativeMV(basis, item.node.x, item.node.y, item.node.z, item.node.r, item.node.r, item.node.r, item.tiltRad, 0);
-      // Transform world light into object space (transpose of Rz(tilt))
       const ct = Math.cos(item.tiltRad), st = Math.sin(item.tiltRad);
       const lox = lightDirWorld[0] * ct + lightDirWorld[1] * st;
       const loy = -lightDirWorld[0] * st + lightDirWorld[1] * ct;
@@ -1847,16 +2029,12 @@
     gl.cullFace(gl.BACK);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
-    for (const item of opaqueItems) {
-      drawSphereItem(item);
-    }
+    for (const item of opaqueItems) drawSphereItem(item);
 
-    // 4. Draw Planetary Rings (after opaque spheres, depth-tested against planet!)
-    for (const item of opaqueItems) {
-      drawRingItem(item);
-    }
+    // 4. Draw Planetary Rings
+    for (const item of opaqueItems) drawRingItem(item);
 
-    // 5. Draw Star Corona Halos (additive glow)
+    // 5. Draw Star Corona Halos (depth-occluded by front stellar hemisphere)
     gl.disable(gl.CULL_FACE);
     gl.depthMask(false);
     gl.enable(gl.BLEND);
@@ -1865,24 +2043,23 @@
     gl.uniformMatrix4fv(gl.getUniformLocation(progHalo, 'uProj'), false, projMat);
     gl.uniform1f(gl.getUniformLocation(progHalo, 'uTime'), state.time);
     const aQuad = gl.getAttribLocation(progHalo, 'aQuad');
-    gl.bindBuffer(gl.ARRAY_BUFFER, geoHalo);
+    gl.bindBuffer(gl.ARRAY_BUFFER, geoQuad);
     gl.enableVertexAttribArray(aQuad);
     gl.vertexAttribPointer(aQuad, 2, gl.FLOAT, false, 0, 0);
 
     for (const item of renderItems) {
       const b = item.node.body;
       if (!b.isStar) continue;
-      const strength = b.atmoStrength * (item.node.opacity < 0.99 ? 0.22 : 0.95);
-      // Place halo at sphere center depth so the opaque front hemisphere occludes interior and reveals a pure outer corona
+      const strength = b.atmoStrength * (item.node.opacity < 0.99 ? 0.22 : 0.96);
       const vc = item.xform.viewCenter;
       gl.uniform3f(gl.getUniformLocation(progHalo, 'uCenterView'), vc[0], vc[1], vc[2]);
-      gl.uniform1f(gl.getUniformLocation(progHalo, 'uSize'), item.node.r * 2.15);
+      gl.uniform1f(gl.getUniformLocation(progHalo, 'uSize'), item.node.r * 2.18);
       gl.uniform3fv(gl.getUniformLocation(progHalo, 'uColor'), b.atmoColor);
       gl.uniform1f(gl.getUniformLocation(progHalo, 'uStrength'), strength);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
 
-    // 6. Draw Nested Translucent Cutaway Shells (inner -> outer)
+    // 6. Draw Nested Translucent Cutaway Shells
     if (transItems.length > 0) {
       gl.enable(gl.CULL_FACE);
       gl.cullFace(gl.BACK);
@@ -1895,7 +2072,7 @@
       }
     }
 
-    // 7. Update Projected 3D HTML Labels & Tiny-Body Reticles
+    // 7. Update 3D Labels & SVG Leader Lines
     updateLabels3D(basis, projMat, cssW, cssH);
 
     requestAnimationFrame(renderFrame);
@@ -1904,10 +2081,13 @@
   function updateLabels3D(basis, projMat, cssW, cssH) {
     const activeIds = new Set();
     let tinyCandidate = null;
+    const leaderParts = [];
 
     if (state.showLabels) {
-      // Collect candidate label anchors first for collision avoidance
+      const safeLeft = (state.leftOpen && cssW >= 768) ? 314 : 56;
+      const safeRight = (state.rightOpen && cssW >= 1024) ? cssW - 346 : cssW - 56;
       const candidates = [];
+
       for (const n of sceneNodes) {
         const b = n.body;
         const centerProj = projectToScreen(basis, projMat, n.x, n.y, n.z, cssW, cssH);
@@ -1916,39 +2096,37 @@
 
         const pxRadius = Math.abs(centerProj.y - topProj.y);
         const isTiny = pxRadius < 4.5;
-        if (isTiny && (!tinyCandidate || n.r < tinyCandidate.r)) {
-          tinyCandidate = n;
-        }
+        if (isTiny && (!tinyCandidate || n.r < tinyCandidate.r)) tinyCandidate = n;
 
-        if (centerProj.x < -80 || centerProj.x > cssW + 80 || topProj.y < -60 || centerProj.y > cssH + 80) continue;
+        if (centerProj.x < -60 || centerProj.x > cssW + 60 || topProj.y < -60 || centerProj.y > cssH + 60) continue;
 
         const isFocus = (state.focusedId === b.id);
-        const labelX = Math.max(54, Math.min(cssW - 54, topProj.x));
-        const baseY = Math.max(48, Math.min(cssH - 68, topProj.y - (isTiny ? 14 : 10)));
-        const estWidth = Math.max(96, (b.nameKo.length * 10) + 74);
-        candidates.push({ n, b, isTiny, isFocus, x: labelX, y: baseY, anchorY: topProj.y, w: estWidth });
+        const anchorX = topProj.x;
+        const anchorY = isTiny ? centerProj.y : topProj.y;
+        const labelX = Math.max(safeLeft, Math.min(safeRight, anchorX));
+        const baseY = Math.max(66, Math.min(cssH - 86, anchorY - (isTiny ? 22 : 12)));
+        const estWidth = Math.max(96, (b.nameKo.length * 10.5) + 74);
+        candidates.push({ n, b, isTiny, isFocus, x: labelX, y: baseY, anchorX, anchorY, w: estWidth });
       }
 
-      // Priority order: focused first, then larger bodies
+      // Priority: focused first, then larger spheres
       candidates.sort((a, b) => (b.isFocus - a.isFocus) || (b.n.r - a.n.r));
       const placed = [];
       for (const c of candidates) {
         let y = c.y;
-        for (let attempt = 0; attempt < 5; attempt++) {
+        for (let attempt = 0; attempt < 7; attempt++) {
           let collides = false;
           for (const p of placed) {
-            if (Math.abs(c.x - p.x) < (c.w + p.w) * 0.48 && Math.abs(y - p.y) < 25) {
+            if (Math.abs(c.x - p.x) < (c.w + p.w) * 0.50 && Math.abs(y - p.y) < 27) {
               collides = true;
               break;
             }
           }
           if (!collides) break;
-          y -= 26;
-          if (y < 46) {
-            y = c.y + 26 * (attempt + 1);
-          }
+          y -= 28;
+          if (y < 64) y = c.y + 28 * (attempt + 1);
         }
-        c.y = Math.max(46, Math.min(cssH - 64, y));
+        c.y = Math.max(64, Math.min(cssH - 84, y));
         placed.push(c);
       }
 
@@ -1974,25 +2152,35 @@
 
         const pillBg = isFocus
           ? 'bg-white text-slate-950 border-white shadow-lg'
-          : 'bg-black/65 text-white border-white/20 hover:bg-black/85';
+          : 'bg-[#0b0f1a]/80 text-white border-white/20 hover:bg-[#141c2e]/95';
         const subText = isFocus ? 'text-slate-600' : 'text-white/65';
 
         const html = `
-          <div class="px-2 py-0.5 rounded-md border backdrop-blur-sm transition-colors ${pillBg} flex items-center gap-1.5 whitespace-nowrap">
+          <div class="px-2 py-0.5 rounded-full border backdrop-blur-md transition-colors ${pillBg} flex items-center gap-1.5 whitespace-nowrap">
             <span class="w-2 h-2 rounded-full shrink-0" style="background:${b.uiColor}"></span>
             <span class="text-[11px] font-semibold leading-tight">${b.nameKo}</span>
             <span class="text-[10px] font-mono tabular-nums ${subText}">${formatKm(b.diameterKm)}</span>
           </div>
-          ${isTiny ? `<div class="mx-auto w-px h-3 bg-white/50"></div><div class="mx-auto w-2 h-2 rounded-full border border-white/80 bg-white/25"></div>` : ''}
         `;
         if (el._lastHtml !== html) {
           el.innerHTML = html;
           el._lastHtml = html;
         }
+
+        // Draw crisp SVG leader line when displaced or for tiny bodies
+        const distAnchor = Math.hypot(c.x - c.anchorX, c.y - c.anchorY);
+        if (isTiny || distAnchor > 18) {
+          const strokeCol = isFocus ? 'rgba(255,255,255,0.82)' : 'rgba(255,255,255,0.34)';
+          leaderParts.push(
+            `<line x1="${c.x.toFixed(1)}" y1="${c.y.toFixed(1)}" x2="${c.anchorX.toFixed(1)}" y2="${c.anchorY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1" stroke-dasharray="${isTiny ? '2,2' : ''}" />` +
+            `<circle cx="${c.anchorX.toFixed(1)}" cy="${c.anchorY.toFixed(1)}" r="${isTiny ? '3.5' : '2'}" fill="${isTiny ? 'none' : b.uiColor}" stroke="${isTiny ? b.uiColor : 'none'}" stroke-width="1.5" />`
+          );
+        }
       }
     }
 
-    // Remove stale label nodes
+    leadersSvg.innerHTML = leaderParts.join('');
+
     for (const [id, el] of labelPool.entries()) {
       if (!activeIds.has(id)) {
         el.remove();
@@ -2000,7 +2188,6 @@
       }
     }
 
-    // Tiny-object zoom hint banner
     smallestTinyNode = tinyCandidate;
     if (tinyCandidate && state.mode === 'compare') {
       const largest = sceneNodes[sceneNodes.length - 1];
@@ -2013,32 +2200,29 @@
   }
 
   // =========================================================================
-  // 9. RAY-SPHERE PICKING & ORBIT / PINCH CAMERA INTERACTION
+  // 9. RAY-SPHERE PICKING & CAMERA INTERACTION
   // =========================================================================
   function pickBodyAt(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
     const ny = 1 - ((clientY - rect.top) / rect.height) * 2;
     const aspect = rect.width / Math.max(1, rect.height);
-    const tanHalf = Math.tan((44 * Math.PI / 180) * 0.5);
-
     const basis = getCameraBasis();
-    let dx = basis.fwd[0] + basis.right[0] * (nx * aspect * tanHalf) + basis.up[0] * (ny * tanHalf);
-    let dy = basis.fwd[1] + basis.right[1] * (nx * aspect * tanHalf) + basis.up[1] * (ny * tanHalf);
-    let dz = basis.fwd[2] + basis.right[2] * (nx * aspect * tanHalf) + basis.up[2] * (ny * tanHalf);
+
+    let dx = basis.fwd[0] + basis.right[0] * (nx * aspect * TAN_HALF_FOV) + basis.up[0] * (ny * TAN_HALF_FOV);
+    let dy = basis.fwd[1] + basis.right[1] * (nx * aspect * TAN_HALF_FOV) + basis.up[1] * (ny * TAN_HALF_FOV);
+    let dz = basis.fwd[2] + basis.right[2] * (nx * aspect * TAN_HALF_FOV) + basis.up[2] * (ny * TAN_HALF_FOV);
     const dl = Math.hypot(dx, dy, dz) || 1;
     dx /= dl; dy /= dl; dz /= dl;
 
     let hitId = null;
     let bestT = Infinity;
-
     for (const n of sceneNodes) {
       const ox = basis.eye[0] - n.x;
       const oy = basis.eye[1] - n.y;
       const oz = basis.eye[2] - n.z;
       const b = ox * dx + oy * dy + oz * dz;
-      // Slightly generous hit radius for very small bodies
-      const hitR = Math.max(n.r, basis.dist * 0.014);
+      const hitR = Math.max(n.r, basis.dist * 0.015);
       const c = ox * ox + oy * oy + oz * oz - hitR * hitR;
       const disc = b * b - c;
       if (disc >= 0) {
@@ -2073,15 +2257,12 @@
   });
 
   canvas.addEventListener('pointermove', (e) => {
-    if (activePointers.has(e.pointerId)) {
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    }
+    if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (activePointers.size === 2) {
       const pts = Array.from(activePointers.values());
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       if (lastPinchDist > 0 && dist > 0) {
-        const scale = lastPinchDist / dist;
-        cam.gLogDist = Math.max(Math.log(1e-4), Math.min(Math.log(160), cam.gLogDist + Math.log(scale)));
+        cam.gLogDist = Math.max(Math.log(1e-4), Math.min(Math.log(160), cam.gLogDist + Math.log(lastPinchDist / dist)));
       }
       lastPinchDist = dist;
       dragMoved = true;
@@ -2091,8 +2272,17 @@
       const dx = e.clientX - lastPointerX;
       const dy = e.clientY - lastPointerY;
       if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved = true;
-      cam.gYaw -= dx * 0.0065;
-      cam.gPitch = Math.max(-1.38, Math.min(1.38, cam.gPitch + dy * 0.0065));
+      if (e.shiftKey || e.buttons === 2) {
+        // Shift+Drag or Right-Drag: smooth camera pan
+        const basis = getCameraBasis();
+        const panScale = basis.dist * 0.0016;
+        cam.gTargetX -= (basis.right[0] * dx - basis.up[0] * dy) * panScale;
+        cam.gTargetY -= (basis.right[1] * dx - basis.up[1] * dy) * panScale;
+        cam.gTargetZ -= (basis.right[2] * dx - basis.up[2] * dy) * panScale;
+      } else {
+        cam.gYaw -= dx * 0.0065;
+        cam.gPitch = Math.max(-1.38, Math.min(1.38, cam.gPitch + dy * 0.0065));
+      }
       lastPointerX = e.clientX;
       lastPointerY = e.clientY;
     } else {
@@ -2115,6 +2305,14 @@
   }
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // Double-click empty space to reset view; double-click planet to focus tightly
+  canvas.addEventListener('dblclick', (e) => {
+    const hit = pickBodyAt(e.clientX, e.clientY);
+    if (hit) selectAndFocus(hit);
+    else frameAll(false);
+  });
 
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
@@ -2122,20 +2320,47 @@
     cam.gLogDist = Math.max(Math.log(1e-4), Math.min(Math.log(160), cam.gLogDist + factor));
   }, { passive: false });
 
-  // Keyboard shortcuts
+  function cycleStageFocus(delta) {
+    if (state.mode === 'ladder') {
+      stepLadder(delta);
+      return;
+    }
+    const sorted = state.selectedIds
+      .map(id => BODY_MAP.get(id))
+      .filter(Boolean)
+      .sort((a, b) => a.diameterKm - b.diameterKm);
+    if (sorted.length === 0) return;
+    const curIdx = sorted.findIndex(b => b.id === state.focusedId);
+    const nextIdx = (curIdx < 0 ? 0 : (curIdx + delta + sorted.length) % sorted.length);
+    selectAndFocus(sorted[nextIdx].id);
+  }
+
+  function toggleTheaterMode() {
+    const anyOpen = state.leftOpen || state.rightOpen;
+    state.leftOpen = !anyOpen;
+    state.rightOpen = !anyOpen;
+    applyPanelVisibility();
+    frameAll(false);
+  }
+
   window.addEventListener('keydown', (e) => {
     if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-    if (e.key === 'r' || e.key === 'R') {
-      frameAll(false);
-    } else if (e.key === ' ' && state.mode === 'ladder') {
+    if (e.key === 'r' || e.key === 'R') frameAll(false);
+    else if (e.key === 'f' || e.key === 'F') toggleTheaterMode();
+    else if (e.key === 'l' || e.key === 'L') { state.showLabels = !state.showLabels; updateToolbarUI(); }
+    else if (e.key === 'g' || e.key === 'G') { state.showGrid = !state.showGrid; updateToolbarUI(); }
+    else if (e.key === '1') { state.leftOpen = !state.leftOpen; applyPanelVisibility(); }
+    else if (e.key === '2') { state.rightOpen = !state.rightOpen; applyPanelVisibility(); }
+    else if (e.key === '?') document.getElementById('helpModal').classList.toggle('hidden');
+    else if (e.key === 'Escape') document.getElementById('helpModal').classList.add('hidden');
+    else if (e.key === ' ' && state.mode === 'ladder') {
       e.preventDefault();
       state.ladderPlaying = !state.ladderPlaying;
       updateLadderPlayBtn();
-    } else if (e.key === 'ArrowRight' && state.mode === 'ladder') {
-      stepLadder(1);
-    } else if (e.key === 'ArrowLeft' && state.mode === 'ladder') {
-      stepLadder(-1);
-    }
+    } else if (e.key === 'ArrowRight') cycleStageFocus(1);
+    else if (e.key === 'ArrowLeft') cycleStageFocus(-1);
+    else if (e.key === '+' || e.key === '=') cam.gLogDist = Math.max(Math.log(1e-4), cam.gLogDist - 0.35);
+    else if (e.key === '-') cam.gLogDist = Math.min(Math.log(160), cam.gLogDist + 0.35);
   });
 
   // =========================================================================
@@ -2147,23 +2372,29 @@
   const elCategoryTabs = document.getElementById('categoryTabs');
   const elCatalogList = document.getElementById('catalogList');
   const elSearchInput = document.getElementById('searchInput');
+  const elClearSearch = document.getElementById('btnClearSearch');
+  const elAddEarthQuick = document.getElementById('btnAddEarthQuick');
   const elActiveChips = document.getElementById('activeChips');
   const elStageCount = document.getElementById('stageCountBadge');
   const elRefSelect = document.getElementById('refSelect');
   const elLadderSlider = document.getElementById('ladderSlider');
+  const elLadderMilestones = document.getElementById('ladderMilestones');
 
   function applyPanelVisibility() {
-    elLeftPanel.classList.toggle('hidden', !state.leftOpen);
-    elRightPanel.classList.toggle('hidden', !state.rightOpen);
+    elLeftPanel.classList.toggle('drawer-left-closed', !state.leftOpen);
+    elRightPanel.classList.toggle('drawer-right-closed', !state.rightOpen);
+    const theaterBtn = document.getElementById('btnTheater');
+    const isTheater = !state.leftOpen && !state.rightOpen;
+    theaterBtn.className = `hidden sm:inline-flex p-1.5 rounded-lg border transition-colors ${isTheater ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'border-[var(--border)] hover:bg-[var(--secondary)]'}`;
   }
 
   function renderPresets() {
     elPresetGrid.innerHTML = PRESETS.map(p => {
       const active = state.activePresetId === p.id;
       const cls = active
-        ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent'
+        ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-semibold'
         : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--secondary)]';
-      return `<button data-preset="${p.id}" class="px-2 py-1.5 rounded-md text-xs font-medium border truncate transition-colors ${cls}">${p.label}</button>`;
+      return `<button data-preset="${p.id}" class="px-2 py-1.5 rounded-lg text-xs border truncate transition-colors ${cls}">${p.label}</button>`;
     }).join('');
   }
 
@@ -2179,11 +2410,12 @@
 
   function renderCatalog() {
     const q = state.search.trim().toLowerCase();
+    elClearSearch.classList.toggle('hidden', q.length === 0);
+    elAddEarthQuick.classList.toggle('hidden', state.mode !== 'compare' || state.selectedIds.includes('earth'));
+
     const filtered = BODIES.filter(b => {
       if (state.category !== 'all' && b.category !== state.category) return false;
-      if (q && !b.nameKo.toLowerCase().includes(q) && !b.nameEn.toLowerCase().includes(q) && !b.typeLabel.toLowerCase().includes(q)) {
-        return false;
-      }
+      if (q && !b.nameKo.toLowerCase().includes(q) && !b.nameEn.toLowerCase().includes(q) && !b.typeLabel.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -2199,13 +2431,14 @@
         ? 'bg-[var(--secondary)] border-[var(--primary)]'
         : 'bg-transparent border-transparent hover:bg-[var(--background)]';
 
+      const orbCls = `mini-orb w-5 h-5 ${b.isStar ? 'mini-orb-star' : ''} ${b.ringOuter && b.ringStyle === 0 ? 'mini-orb-ring' : ''}`;
       const actionBtn = state.mode === 'compare'
-        ? `<span class="shrink-0 w-5 h-5 rounded flex items-center justify-center text-xs font-bold border ${inStage ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'border-[var(--border)] text-[var(--muted-foreground)]'}">${inStage ? '✓' : '+'}</span>`
+        ? `<span class="shrink-0 w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold border ${inStage ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'border-[var(--border)] text-[var(--muted-foreground)]'}">${inStage ? '✓' : '+'}</span>`
         : `<span class="shrink-0 text-[11px] font-mono text-[var(--muted-foreground)]">#${b.index + 1}</span>`;
 
       return `
-        <button data-body="${b.id}" class="w-full px-2.5 py-2 rounded-lg border text-left flex items-center gap-2.5 transition-colors ${rowCls}">
-          <span class="w-3 h-3 rounded-full shrink-0 shadow-sm" style="background:${b.uiColor}"></span>
+        <button data-body="${b.id}" class="w-full px-2.5 py-2 rounded-xl border text-left flex items-center gap-2.5 transition-colors ${rowCls}">
+          <span class="${orbCls}" style="${orbStyleFor(b)}"></span>
           <div class="min-w-0 flex-1">
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-semibold truncate">${b.nameKo}</span>
@@ -2231,16 +2464,16 @@
       const isFocus = b.id === state.focusedId;
       const isRef = b.id === state.referenceId;
       const cls = isFocus
-        ? 'bg-white text-slate-950 border-white'
+        ? 'bg-white text-slate-950 border-white font-semibold'
         : 'bg-white/10 text-white border-white/15 hover:bg-white/20';
       return `
-        <div class="shrink-0 inline-flex items-center gap-1.5 pl-2 pr-1 py-1 rounded-lg border text-xs transition-colors ${cls}">
-          <button data-chip-focus="${b.id}" class="inline-flex items-center gap-1.5 font-medium">
+        <div class="shrink-0 inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-full border text-xs transition-colors ${cls}">
+          <button data-chip-focus="${b.id}" class="inline-flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full" style="background:${b.uiColor}"></span>
             <span>${b.nameKo}</span>
-            ${isRef ? '<span class="text-[10px] opacity-75">(기준)</span>' : ''}
+            ${isRef ? '<span class="text-[10px] opacity-70">(기준)</span>' : ''}
           </button>
-          ${bodies.length > 1 ? `<button data-chip-remove="${b.id}" title="제거" class="w-4 h-4 rounded hover:bg-black/20 flex items-center justify-center text-xs leading-none">×</button>` : ''}
+          ${bodies.length > 1 ? `<button data-chip-remove="${b.id}" title="제거" class="w-4 h-4 rounded-full hover:bg-black/20 flex items-center justify-center text-xs leading-none">×</button>` : ''}
         </div>
       `;
     }).join('');
@@ -2250,7 +2483,10 @@
     const b = BODY_MAP.get(state.focusedId) || BODY_MAP.get('earth');
     const ref = BODY_MAP.get(state.referenceId) || BODY_MAP.get('earth');
 
-    document.getElementById('inspDot').style.background = b.uiColor;
+    const inspOrb = document.getElementById('inspOrb');
+    inspOrb.className = `mini-orb w-8 h-8 ${b.isStar ? 'mini-orb-star' : ''} ${b.ringOuter && b.ringStyle === 0 ? 'mini-orb-ring' : ''}`;
+    inspOrb.setAttribute('style', orbStyleFor(b));
+
     document.getElementById('inspNameKo').textContent = b.nameKo;
     document.getElementById('inspNameEn').textContent = `${b.nameEn} · ${b.typeLabel}`;
     document.getElementById('inspDesc').textContent = b.desc;
@@ -2263,6 +2499,7 @@
       : `지구 × ${formatKoreanCount(earthRatio)}`;
 
     document.getElementById('statLight').textContent = formatLightTime(b.diameterKm);
+    document.getElementById('statJet').textContent = formatJetCircumference(b.diameterKm);
     document.getElementById('statMass').textContent = b.massLabel;
     document.getElementById('statType').textContent = b.typeLabel;
     document.getElementById('statTemp').textContent = `${b.tempK.toLocaleString('ko-KR')} K (${Math.round(b.tempK - 273.15).toLocaleString('ko-KR')}°C)`;
@@ -2271,29 +2508,28 @@
     const btnSetRef = document.getElementById('btnSetRef');
     if (b.id === state.referenceId) {
       btnSetRef.textContent = '현재 기준';
-      btnSetRef.className = 'shrink-0 px-2 py-1 rounded-md text-xs bg-[var(--primary)] text-[var(--primary-foreground)] border border-transparent';
+      btnSetRef.className = 'shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] border border-transparent';
     } else {
-      btnSetRef.textContent = '기준으로 설정';
-      btnSetRef.className = 'shrink-0 px-2 py-1 rounded-md text-xs border border-[var(--border)] hover:bg-[var(--secondary)] transition-colors';
+      btnSetRef.textContent = '기준 설정';
+      btnSetRef.className = 'shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] hover:bg-[var(--secondary)] transition-colors';
     }
 
     elRefSelect.value = ref.id;
 
-    // Ratio comparison box
     const dRatio = b.diameterKm / ref.diameterKm;
     const areaRatio = dRatio * dRatio;
     const volRatio = dRatio * dRatio * dRatio;
     const ratioEl = document.getElementById('ratioSummary');
 
     if (b.id === ref.id) {
-      ratioEl.innerHTML = `<div class="text-[var(--muted-foreground)]">선택한 천체가 비교 기준(1.00배)입니다. 다른 천체를 클릭하거나 기준 천체를 바꿔 비교해 보세요.</div>`;
+      ratioEl.innerHTML = `<div class="text-[var(--muted-foreground)] leading-relaxed">선택한 천체가 현재 비교 기준(1.00배)입니다. 다른 천체를 클릭하거나 기준 천체를 바꿔 비교해 보세요.</div>`;
     } else {
       const bigger = dRatio >= 1;
       const invD = 1 / dRatio;
       const invVol = 1 / volRatio;
       const headline = bigger
         ? `<strong class="text-[var(--foreground)]">${b.nameKo}</strong>은(는) <strong>${ref.nameKo}</strong>보다 지름이 <strong class="font-mono">${formatKoreanCount(dRatio)}배</strong> 큽니다.`
-        : `<strong class="text-[var(--foreground)]">${b.nameKo}</strong>은(는) <strong>${ref.nameKo}</strong> 지름의 <strong class="font-mono">${(dRatio * 100).toFixed(dRatio < 0.01 ? 4 : 2)}%</strong> 크기입니다 (1/${formatKoreanCount(invD)}).`;
+        : `<strong class="text-[var(--foreground)]">${b.nameKo}</strong>은(는) <strong>${ref.nameKo}</strong> 지름의 <strong class="font-mono">${(dRatio * 100).toFixed(dRatio < 0.01 ? 4 : 2)}%</strong>입니다 (1/${formatKoreanCount(invD)}).`;
 
       const volLine = bigger
         ? `${b.nameKo} 안에 ${ref.nameKo}이(가) 부피 기준으로 약 <strong class="font-mono">${formatKoreanCount(volRatio)}개</strong> 들어갑니다.`
@@ -2305,24 +2541,22 @@
       ratioEl.innerHTML = `
         <p class="leading-relaxed text-[var(--muted-foreground)]">${headline}</p>
         <div class="grid grid-cols-3 gap-1.5 pt-1 text-center">
-          <div class="p-1.5 rounded bg-[var(--card)] border border-[var(--border)]">
+          <div class="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
             <div class="text-[10px] text-[var(--muted-foreground)]">지름 배수</div>
             <div class="font-mono font-semibold tabular-nums mt-0.5">${formatKoreanCount(dRatio)}×</div>
           </div>
-          <div class="p-1.5 rounded bg-[var(--card)] border border-[var(--border)]">
+          <div class="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
             <div class="text-[10px] text-[var(--muted-foreground)]">표면적 배수</div>
             <div class="font-mono font-semibold tabular-nums mt-0.5">${formatKoreanCount(areaRatio)}×</div>
           </div>
-          <div class="p-1.5 rounded bg-[var(--card)] border border-[var(--border)]">
+          <div class="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
             <div class="text-[10px] text-[var(--muted-foreground)]">부피 배수</div>
             <div class="font-mono font-semibold tabular-nums mt-0.5">${formatKoreanCount(volRatio)}×</div>
           </div>
         </div>
         <p class="text-[11px] leading-relaxed text-[var(--muted-foreground)]">${volLine}</p>
         <div class="space-y-1 pt-1">
-          <div class="text-[10px] text-[var(--muted-foreground)] flex justify-between">
-            <span>로그 스케일 위치 (세레스 → 스티븐슨 2-18)</span>
-          </div>
+          <div class="text-[10px] text-[var(--muted-foreground)]">로그 스케일 위치 (세레스 → 스티븐슨 2-18)</div>
           <div class="space-y-1">
             <div class="flex items-center gap-2 text-[11px]">
               <span class="w-16 truncate text-[var(--muted-foreground)]">${ref.nameKo}</span>
@@ -2341,7 +2575,6 @@
       `;
     }
 
-    // Active stage ranking list
     const activeBodies = (state.mode === 'compare'
       ? state.selectedIds.map(id => BODY_MAP.get(id)).filter(Boolean)
       : sceneNodes.map(n => n.body)
@@ -2352,7 +2585,7 @@
       const pct = Math.max(2.5, (item.diameterKm / maxD) * 100);
       const isFoc = item.id === state.focusedId;
       return `
-        <button data-rank-focus="${item.id}" class="w-full p-2 rounded-lg border text-left transition-colors ${isFoc ? 'bg-[var(--secondary)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--border)] hover:bg-[var(--secondary)]'}">
+        <button data-rank-focus="${item.id}" class="w-full p-2 rounded-xl border text-left transition-colors ${isFoc ? 'bg-[var(--secondary)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--border)] hover:bg-[var(--secondary)]'}">
           <div class="flex items-center justify-between text-xs mb-1">
             <span class="font-medium flex items-center gap-1.5 truncate">
               <span class="w-2 h-2 rounded-full shrink-0" style="background:${item.uiColor}"></span>
@@ -2368,26 +2601,37 @@
     }).join('');
   }
 
+  function renderLadderMilestones() {
+    const curNearest = Math.round(state.ladderPos);
+    elLadderMilestones.innerHTML = MILESTONE_IDS.map(id => {
+      const b = BODY_MAP.get(id);
+      if (!b) return '';
+      const active = curNearest === b.index;
+      return `<button data-milestone="${b.index}" class="px-2 py-0.5 rounded-full text-[11px] shrink-0 transition-colors ${active ? 'bg-white text-slate-950 font-semibold' : 'bg-white/10 text-white/75 hover:bg-white/20 hover:text-white'}">${b.nameKo}</button>`;
+    }).join('');
+  }
+
   function updateToolbarUI() {
     const activeBtn = 'bg-[var(--primary)] text-[var(--primary-foreground)]';
     const idleBtn   = 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
 
-    document.getElementById('modeCompare').className = `px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${state.mode === 'compare' ? activeBtn : idleBtn}`;
-    document.getElementById('modeLadder').className  = `px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${state.mode === 'ladder' ? activeBtn : idleBtn}`;
+    document.getElementById('modeCompare').className = `px-3 py-1 rounded-md text-xs font-medium transition-colors ${state.mode === 'compare' ? activeBtn : idleBtn}`;
+    document.getElementById('modeLadder').className  = `px-3 py-1 rounded-md text-xs font-medium transition-colors ${state.mode === 'ladder' ? activeBtn : idleBtn}`;
 
     const isCompare = state.mode === 'compare';
-    document.getElementById('compareTools').classList.toggle('md:flex', isCompare);
-    document.getElementById('compareTools').classList.toggle('hidden', true);
-    if (isCompare) document.getElementById('compareTools').classList.add('md:flex');
+    const compareTools = document.getElementById('compareTools');
+    compareTools.classList.toggle('md:flex', isCompare);
+    compareTools.classList.toggle('hidden', true);
+    if (isCompare) compareTools.classList.add('md:flex');
     document.getElementById('mobileCompareTools').classList.toggle('hidden', !isCompare);
 
     document.getElementById('compareFooter').classList.toggle('hidden', !isCompare);
     document.getElementById('ladderFooter').classList.toggle('hidden', isCompare);
 
-    document.getElementById('layoutLineup').className = `px-2 py-1 rounded text-xs font-medium transition-colors ${state.layout === 'lineup' ? activeBtn : idleBtn}`;
-    document.getElementById('layoutNested').className = `px-2 py-1 rounded text-xs font-medium transition-colors ${state.layout === 'nested' ? activeBtn : idleBtn}`;
-    document.getElementById('mLayoutLineup').className = `flex-1 py-1 rounded text-xs font-medium border ${state.layout === 'lineup' ? activeBtn + ' border-transparent' : 'border-[var(--border)] text-[var(--muted-foreground)]'}`;
-    document.getElementById('mLayoutNested').className = `flex-1 py-1 rounded text-xs font-medium border ${state.layout === 'nested' ? activeBtn + ' border-transparent' : 'border-[var(--border)] text-[var(--muted-foreground)]'}`;
+    document.getElementById('layoutLineup').className = `px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${state.layout === 'lineup' ? activeBtn : idleBtn}`;
+    document.getElementById('layoutNested').className = `px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${state.layout === 'nested' ? activeBtn : idleBtn}`;
+    document.getElementById('mLayoutLineup').className = `flex-1 py-1 rounded-md text-xs font-medium border ${state.layout === 'lineup' ? activeBtn + ' border-transparent' : 'border-[var(--border)] text-[var(--muted-foreground)]'}`;
+    document.getElementById('mLayoutNested').className = `flex-1 py-1 rounded-md text-xs font-medium border ${state.layout === 'nested' ? activeBtn + ' border-transparent' : 'border-[var(--border)] text-[var(--muted-foreground)]'}`;
 
     const alignLabel = state.align === 'bottom' ? '바닥 정렬' : '중심 정렬';
     document.getElementById('btnAlign').textContent = alignLabel;
@@ -2397,26 +2641,24 @@
       ? 'bg-[var(--secondary)] text-[var(--foreground)] border-[var(--primary)]'
       : 'text-[var(--muted-foreground)] border-[var(--border)] hover:bg-[var(--secondary)]';
 
-    document.getElementById('btnLabels').className = `hidden sm:inline-flex px-2 py-1.5 rounded-md text-xs border transition-colors ${toggleCls(state.showLabels)}`;
-    document.getElementById('btnGrid').className   = `hidden sm:inline-flex px-2 py-1.5 rounded-md text-xs border transition-colors ${toggleCls(state.showGrid)}`;
-    document.getElementById('btnSpin').className   = `hidden lg:inline-flex px-2 py-1.5 rounded-md text-xs border transition-colors ${toggleCls(state.spinEnabled)}`;
+    document.getElementById('btnLabels').className = `hidden sm:inline-flex px-2 py-1.5 rounded-lg text-xs border transition-colors ${toggleCls(state.showLabels)}`;
+    document.getElementById('btnGrid').className   = `hidden sm:inline-flex px-2 py-1.5 rounded-lg text-xs border transition-colors ${toggleCls(state.showGrid)}`;
+    document.getElementById('btnSpin').className   = `hidden lg:inline-flex px-2 py-1.5 rounded-lg text-xs border transition-colors ${toggleCls(state.spinEnabled)}`;
 
     const hudModeText = document.getElementById('hudModeText');
-    if (isCompare) {
-      hudModeText.textContent = `1:1 실측 비율 · ${state.layout === 'lineup' ? '나란히 비교' : '겹쳐보기 단면 비교'}`;
-    } else {
-      hudModeText.textContent = '1:1 실측 비율 · 연속 우주 스케일 여행';
-    }
+    hudModeText.textContent = isCompare
+      ? `1:1 실측 · ${state.layout === 'lineup' ? '나란히 비교' : '겹쳐보기 단면'}`
+      : '1:1 실측 · 우주 스케일 여행';
   }
 
   function updateLadderPlayBtn() {
     const btn = document.getElementById('btnLadderPlay');
     if (state.ladderPlaying) {
       btn.textContent = '⏸ 일시정지';
-      btn.className = 'px-3 py-1 rounded-md text-xs font-medium bg-white text-black hover:bg-white/90 transition-colors';
+      btn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-950 hover:bg-white/90 transition-colors';
     } else {
       btn.textContent = '▶ 자동 투어';
-      btn.className = 'px-3 py-1 rounded-md text-xs font-medium bg-amber-500 hover:bg-amber-400 text-black transition-colors';
+      btn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 transition-colors';
     }
   }
 
@@ -2426,6 +2668,7 @@
     const b = BODIES[Math.max(0, Math.min(BODIES.length - 1, nearestIdx))];
     document.getElementById('ladderFocusTitle').textContent = `${b.nameKo} · ${b.nameEn} (${b.index + 1}/${BODIES.length})`;
     document.getElementById('ladderFocusMeta').textContent = `${formatKm(b.diameterKm)} (지구 × ${formatKoreanCount(b.diameterKm / 12742)})`;
+    renderLadderMilestones();
     if (state.focusedId !== b.id) {
       state.focusedId = b.id;
       renderCatalog();
@@ -2476,7 +2719,6 @@
     frameAll(false);
   }
 
-  // Populate Reference Select dropdown
   elRefSelect.innerHTML = BODIES.map(b => `<option value="${b.id}">${b.nameKo} (${formatKm(b.diameterKm)})</option>`).join('');
 
   // =========================================================================
@@ -2492,6 +2734,12 @@
     if (window.innerWidth < 1024 && state.rightOpen) state.leftOpen = false;
     applyPanelVisibility();
   });
+  document.getElementById('btnTheater').addEventListener('click', toggleTheaterMode);
+
+  const helpModal = document.getElementById('helpModal');
+  document.getElementById('btnHelp').addEventListener('click', () => helpModal.classList.remove('hidden'));
+  document.getElementById('btnCloseHelp').addEventListener('click', () => helpModal.classList.add('hidden'));
+  helpModal.addEventListener('click', (e) => { if (e.target === helpModal) helpModal.classList.add('hidden'); });
 
   document.getElementById('modeCompare').addEventListener('click', () => {
     if (state.mode === 'compare') return;
@@ -2516,49 +2764,28 @@
     renderInspector();
   });
 
-  function setLayout(nextLayout) {
-    state.layout = nextLayout;
-    updateToolbarUI();
-    frameAll(false);
-  }
+  function setLayout(nextLayout) { state.layout = nextLayout; updateToolbarUI(); frameAll(false); }
   document.getElementById('layoutLineup').addEventListener('click', () => setLayout('lineup'));
   document.getElementById('layoutNested').addEventListener('click', () => setLayout('nested'));
   document.getElementById('mLayoutLineup').addEventListener('click', () => setLayout('lineup'));
   document.getElementById('mLayoutNested').addEventListener('click', () => setLayout('nested'));
 
-  function toggleAlign() {
-    state.align = state.align === 'bottom' ? 'center' : 'bottom';
-    updateToolbarUI();
-    frameAll(false);
-  }
+  function toggleAlign() { state.align = state.align === 'bottom' ? 'center' : 'bottom'; updateToolbarUI(); frameAll(false); }
   document.getElementById('btnAlign').addEventListener('click', toggleAlign);
   document.getElementById('mBtnAlign').addEventListener('click', toggleAlign);
 
-  document.getElementById('btnLabels').addEventListener('click', () => {
-    state.showLabels = !state.showLabels;
-    updateToolbarUI();
-  });
-  document.getElementById('btnGrid').addEventListener('click', () => {
-    state.showGrid = !state.showGrid;
-    updateToolbarUI();
-  });
-  document.getElementById('btnSpin').addEventListener('click', () => {
-    state.spinEnabled = !state.spinEnabled;
-    updateToolbarUI();
-  });
+  document.getElementById('btnLabels').addEventListener('click', () => { state.showLabels = !state.showLabels; updateToolbarUI(); });
+  document.getElementById('btnGrid').addEventListener('click', () => { state.showGrid = !state.showGrid; updateToolbarUI(); });
+  document.getElementById('btnSpin').addEventListener('click', () => { state.spinEnabled = !state.spinEnabled; updateToolbarUI(); });
   document.getElementById('btnResetCam').addEventListener('click', () => frameAll(false));
 
-  document.getElementById('btnZoomIn').addEventListener('click', () => {
-    cam.gLogDist = Math.max(Math.log(1e-4), cam.gLogDist - 0.38);
-  });
-  document.getElementById('btnZoomOut').addEventListener('click', () => {
-    cam.gLogDist = Math.min(Math.log(160), cam.gLogDist + 0.38);
-  });
-  document.getElementById('btnZoomTiny').addEventListener('click', () => {
-    if (smallestTinyNode) selectAndFocus(smallestTinyNode.body.id);
-  });
+  document.getElementById('btnZoomIn').addEventListener('click', () => { cam.gLogDist = Math.max(Math.log(1e-4), cam.gLogDist - 0.38); });
+  document.getElementById('btnZoomOut').addEventListener('click', () => { cam.gLogDist = Math.min(Math.log(160), cam.gLogDist + 0.38); });
+  document.getElementById('btnZoomTiny').addEventListener('click', () => { if (smallestTinyNode) selectAndFocus(smallestTinyNode.body.id); });
 
-  // Delegated clicks
+  document.getElementById('btnFocusPrev').addEventListener('click', () => cycleStageFocus(-1));
+  document.getElementById('btnFocusNext').addEventListener('click', () => cycleStageFocus(1));
+
   elPresetGrid.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-preset]');
     if (btn) applyPreset(btn.dataset.preset);
@@ -2572,19 +2799,27 @@
     renderCatalog();
   });
 
-  elSearchInput.addEventListener('input', (e) => {
-    state.search = e.target.value;
-    renderCatalog();
+  elSearchInput.addEventListener('input', (e) => { state.search = e.target.value; renderCatalog(); });
+  elClearSearch.addEventListener('click', () => { state.search = ''; elSearchInput.value = ''; renderCatalog(); elSearchInput.focus(); });
+
+  elAddEarthQuick.addEventListener('click', () => {
+    if (!state.selectedIds.includes('earth')) {
+      if (state.selectedIds.length >= 10) state.selectedIds.shift();
+      state.selectedIds.push('earth');
+      state.activePresetId = null;
+      renderPresets();
+      renderCatalog();
+      renderActiveChips();
+      renderInspector();
+      frameAll(false);
+    }
   });
 
   elCatalogList.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-body]');
     if (!btn) return;
     const id = btn.dataset.body;
-    if (state.mode === 'ladder') {
-      selectAndFocus(id);
-      return;
-    }
+    if (state.mode === 'ladder') { selectAndFocus(id); return; }
     state.activePresetId = null;
     const idx = state.selectedIds.indexOf(id);
     if (idx >= 0) {
@@ -2644,7 +2879,6 @@
     renderInspector();
   });
 
-  // Ladder controls
   elLadderSlider.addEventListener('input', (e) => {
     state.ladderPlaying = false;
     updateLadderPlayBtn();
@@ -2658,11 +2892,20 @@
     state.ladderPlaying = !state.ladderPlaying;
     updateLadderPlayBtn();
   });
-
-  // Theme change sync
-  window.addEventListener('themechange', () => {
-    updateToolbarUI();
+  document.getElementById('btnTourSpeed').addEventListener('click', () => {
+    state.tourSpeedIdx = (state.tourSpeedIdx + 1) % TOUR_SPEEDS.length;
+    document.getElementById('btnTourSpeed').textContent = `${TOUR_SPEEDS[state.tourSpeedIdx].toFixed(1)}×`;
   });
+  elLadderMilestones.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-milestone]');
+    if (!btn) return;
+    state.ladderPlaying = false;
+    updateLadderPlayBtn();
+    state.ladderPos = parseFloat(btn.dataset.milestone);
+    syncLadderFromPos(true);
+  });
+
+  window.addEventListener('themechange', () => updateToolbarUI());
 
   // =========================================================================
   // 12. BOOTSTRAP
@@ -2670,6 +2913,7 @@
   applyPanelVisibility();
   renderPresets();
   renderCategoryTabs();
+  renderLadderMilestones();
   applyPreset('solar-planets');
   frameAll(true);
 
@@ -2681,7 +2925,7 @@
         frameAll(true);
       }
     });
-    ro.observe(document.getElementById('viewportWrap'));
+    ro.observe(document.getElementById('stageRoot'));
   }
 
   requestAnimationFrame(renderFrame);
