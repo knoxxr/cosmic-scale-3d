@@ -8,13 +8,13 @@
   <meta property="og:title" content="Cosmic Scale 3D — 알려진 별과 행성 3D 크기 비교" />
   <meta property="og:description" content="31개 천체를 WebGL 3D 1:1 실측 비율로 비교하고 연속 스케일 여행을 체험해 보세요." />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="/screenshots/02-giant-stars-theater.png" />
+  <meta property="og:image" content="screenshots/02-giant-stars-theater.png" />
   <meta name="theme-color" content="#0d1017" />
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" href="/favicon.ico" sizes="any" />
-  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
-  <link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -1757,7 +1757,10 @@
     }, holdMs);
   }
 
+  let userHasInteracted = false;
+
   function cancelCameraAnims() {
+    userHasInteracted = true;
     if (camAnim || ladderAnim) {
       camAnim = null;
       ladderAnim = null;
@@ -3239,7 +3242,7 @@
   let initialFramesRemaining = 2;
   if (typeof ResizeObserver !== 'undefined') {
     const ro = new ResizeObserver(() => {
-      if (initialFramesRemaining > 0) {
+      if (!userHasInteracted && initialFramesRemaining > 0) {
         initialFramesRemaining--;
         frameAll(true);
       }
