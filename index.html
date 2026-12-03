@@ -138,6 +138,17 @@
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.13);
     }
+    .lang-btn-active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .lang-btn-idle {
+      background: transparent;
+      color: var(--muted-foreground);
+    }
+    .lang-btn-idle:hover {
+      color: var(--foreground);
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] text-sm select-none">
@@ -916,12 +927,12 @@
   };
 
   const PRESETS = [
-    { id: 'solar-planets', labelEn: 'Solar System (8)',  labelKo: '태양계 8행성',     ids: ['mercury', 'mars', 'venus', 'earth', 'neptune', 'uranus', 'saturn', 'jupiter'], focus: 'saturn', ref: 'earth' },
-    { id: 'earth-jup-sun', labelEn: 'Earth→Jup→Sun',     labelKo: '지구→목성→태양',   ids: ['earth', 'jupiter', 'sun'], focus: 'sun', ref: 'earth' },
-    { id: 'giant-stars',   labelEn: 'Giant Stars',       labelKo: '거대 항성 열전',   ids: ['sun', 'arcturus', 'rigel', 'betelgeuse', 'stephenson-2-18'], focus: 'betelgeuse', ref: 'sun' },
-    { id: 'sirius-b',      labelEn: 'Sirius B Twist',    labelKo: '시리우스 B의 충격', ids: ['moon', 'sirius-b', 'earth', 'sun'], focus: 'sirius-b', ref: 'earth' },
-    { id: 'rocky-moons',   labelEn: 'Rocky & Moons',     labelKo: '암석·위성 비교',   ids: ['ceres', 'pluto', 'moon', 'mercury', 'ganymede', 'mars', 'earth'], focus: 'earth', ref: 'moon' },
-    { id: 'exoplanets',    labelEn: 'Exoplanets vs Star', labelKo: '외계행성 vs 왜성', ids: ['earth', 'trappist-1e', 'kepler-452b', 'jupiter', 'proxima', 'wasp-12b'], focus: 'wasp-12b', ref: 'earth' }
+    { id: 'solar-planets', labelEn: 'Solar System',    labelKo: '태양계 8행성',     ids: ['mercury', 'mars', 'venus', 'earth', 'neptune', 'uranus', 'saturn', 'jupiter'], focus: 'saturn', ref: 'earth' },
+    { id: 'earth-jup-sun', labelEn: 'Earth→Jup→Sun',   labelKo: '지구→목성→태양',   ids: ['earth', 'jupiter', 'sun'], focus: 'sun', ref: 'earth' },
+    { id: 'giant-stars',   labelEn: 'Giant Stars',     labelKo: '거대 항성 열전',   ids: ['sun', 'arcturus', 'rigel', 'betelgeuse', 'stephenson-2-18'], focus: 'betelgeuse', ref: 'sun' },
+    { id: 'sirius-b',      labelEn: 'Sirius B Twist',  labelKo: '시리우스 B의 충격', ids: ['moon', 'sirius-b', 'earth', 'sun'], focus: 'sirius-b', ref: 'earth' },
+    { id: 'rocky-moons',   labelEn: 'Rocky & Moons',   labelKo: '암석·위성 비교',   ids: ['ceres', 'pluto', 'moon', 'mercury', 'ganymede', 'mars', 'earth'], focus: 'earth', ref: 'moon' },
+    { id: 'exoplanets',    labelEn: 'Exoplanets',      labelKo: '외계행성 vs 왜성', ids: ['earth', 'trappist-1e', 'kepler-452b', 'jupiter', 'proxima', 'wasp-12b'], focus: 'wasp-12b', ref: 'earth' }
   ];
 
   const MILESTONE_IDS = ['ceres', 'moon', 'earth', 'jupiter', 'sun', 'arcturus', 'betelgeuse', 'stephenson-2-18'];
@@ -2986,8 +2997,8 @@
     const elLadderMaxKm = document.getElementById('ladderMaxKm');
     if (elLadderMaxKm) elLadderMaxKm.textContent = formatKm(BODIES[BODIES.length - 1].diameterKm);
 
-    const activeLangCls = 'px-1.5 py-1 rounded-md text-[11px] font-semibold transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]';
-    const idleLangCls   = 'px-1.5 py-1 rounded-md text-[11px] font-semibold transition-colors text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+    const activeLangCls = 'px-1.5 py-1 rounded-md text-[11px] font-semibold lang-btn-active';
+    const idleLangCls   = 'px-1.5 py-1 rounded-md text-[11px] font-semibold lang-btn-idle';
     document.getElementById('langEn').className = state.lang === 'en' ? activeLangCls : idleLangCls;
     document.getElementById('langKo').className = state.lang === 'ko' ? activeLangCls : idleLangCls;
 
